@@ -112,6 +112,11 @@ public class EstimationResultFilePresentationLogic {
         svgConfig.setFrontFillColorCode(ColorUtil.convertColorToCode(view.getFrontColor()));
         svgConfig.setBackFillColorCode(ColorUtil.convertColorToCode(view.getBackColor()));
 
+        svgConfig.setDistortionMethod(view.getDistortionMethod());
+        svgConfig.setDistortionParameter(view.getDistortionParameter());
+
+        svgConfig.setDrawingScale(view.getDrawingScale());
+
         return svgConfig;
     }
 

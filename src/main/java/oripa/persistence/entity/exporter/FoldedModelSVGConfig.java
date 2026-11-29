@@ -18,6 +18,9 @@
  */
 package oripa.persistence.entity.exporter;
 
+import oripa.renderer.estimation.DistortionMethod;
+import oripa.vecmath.Vector2d;
+
 /**
  * @author OUCHI Koji
  *
@@ -25,6 +28,11 @@ package oripa.persistence.entity.exporter;
 public class FoldedModelSVGConfig {
     private double faceStrokeWidth = 2;
     private double precreaseStrokeWidth = 1;
+    private boolean shouldFlip = false;
+    private DistortionMethod distortionMethod = DistortionMethod.NONE;
+    private Vector2d distortionParameter = new Vector2d(0, 0);
+
+    private double drawingScale = 0.8;
 
     // don't serialize these.
     private transient String frontFillColorCode = "#B3B3B3";
@@ -72,4 +80,35 @@ public class FoldedModelSVGConfig {
         this.backFillColorCode = backFillColorCode;
     }
 
+    public void setShouldFlip(final boolean shouldFlip) {
+        this.shouldFlip = shouldFlip;
+    }
+
+    public boolean shouldFlip() {
+        return shouldFlip;
+    }
+
+    public DistortionMethod getDistortionMethod() {
+        return distortionMethod;
+    }
+
+    public void setDistortionMethod(final DistortionMethod distortionMethod) {
+        this.distortionMethod = distortionMethod;
+    }
+
+    public Vector2d getDistortionParameter() {
+        return distortionParameter;
+    }
+
+    public void setDistortionParameter(final Vector2d distortionParameter) {
+        this.distortionParameter = distortionParameter;
+    }
+
+    public double getDrawingScale() {
+        return drawingScale;
+    }
+
+    public void setDrawingScale(final double drawingScale) {
+        this.drawingScale = drawingScale;
+    }
 }

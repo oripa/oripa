@@ -657,6 +657,11 @@ public class EstimationResultUI extends JPanel implements EstimationResultUIView
     }
 
     @Override
+    public double getDrawingScale() {
+        return screen.getFinalScale();
+    }
+
+    @Override
     public double getSVGFaceStrokeWidth() {
         return Double.parseDouble(svgFaceStrokeWidthField.getText());
     }

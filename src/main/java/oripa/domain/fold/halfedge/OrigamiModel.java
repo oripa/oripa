@@ -193,6 +193,16 @@ public class OrigamiModel {
         }
     }
 
+    public double autoEps() {
+        if (getEdges().isEmpty()) {
+            return 0;
+        }
+        var minLength = getEdges().stream().mapToDouble(e -> e.toSegment().length()).min().getAsDouble();
+        var value = minLength / 300;
+
+        return value;
+    }
+
     @Override
     public String toString() {
         return "[" + faces.toString() + edges.toString() + vertices.toString() + "]";
