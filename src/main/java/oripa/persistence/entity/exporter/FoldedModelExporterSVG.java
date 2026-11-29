@@ -36,6 +36,7 @@ import oripa.persistence.svg.FacesToSvgConverter;
 import oripa.renderer.estimation.Distortion;
 import oripa.renderer.estimation.Face;
 import oripa.renderer.estimation.VertexDepthMapFactory;
+import oripa.util.Pair;
 
 /**
  * @author OUCHI Koji / BETTINELLI Jean-Noel
@@ -57,6 +58,31 @@ public class FoldedModelExporterSVG implements Exporter<FoldedModelEntity> {
         var config = configObj == null ? new FoldedModelSVGConfig()
                 : (FoldedModelSVGConfig) configObj;
 
+        var distorted = distort(foldedModel, config);
+
+        var faces = distorted.v1();
+        var interpolatedOverlapRelation = distorted.v2();
+
+        FaceSorter faceSorter = new FaceSorter(faces, interpolatedOverlapRelation);
+
+        List<OriFace> svgFaces = faceSorter.sortFaces(faceOrderFlip);
+
+        facesToSvgConverter.initDomain(svgFaces, foldedModel.getOrigamiModel().getPaperSize() * 1.2);
+
+        configure(config);
+
+        try (var fw = new FileWriter(filepath);
+                var bw = new BufferedWriter(fw)) {
+            bw.write(SVG_START);
+            bw.write(GRADIENTS_DEFINITION);
+            bw.write(facesToSvgConverter.getSvgFaces(svgFaces));
+            bw.write(SVG_END_TAG);
+        }
+        return true;
+    }
+
+    private Pair<List<OriFace>, OverlapRelation> distort(final FoldedModelEntity foldedModel,
+            final FoldedModelSVGConfig config) {
         OrigamiModel origamiModel = foldedModel.getOrigamiModel();
         OverlapRelation overlapRelation = foldedModel.getOverlapRelation();
         double eps = origamiModel.autoEps();
@@ -72,22 +98,7 @@ public class FoldedModelExporterSVG implements Exporter<FoldedModelEntity> {
         var faces = distortionResult.faces().stream().map(Face::getConvertedFace).toList();
         var interpolatedOverlapRelation = distortionResult.interpolatedOverlapRelation();
 
-        FaceSorter faceSorter = new FaceSorter(faces, interpolatedOverlapRelation);
-
-        List<OriFace> svgFaces = faceSorter.sortFaces(faceOrderFlip);
-
-        facesToSvgConverter.initDomain(svgFaces, origamiModel.getPaperSize() * 1.2);
-
-        configure(config);
-
-        try (var fw = new FileWriter(filepath);
-                var bw = new BufferedWriter(fw)) {
-            bw.write(SVG_START);
-            bw.write(GRADIENTS_DEFINITION);
-            bw.write(facesToSvgConverter.getSvgFaces(svgFaces));
-            bw.write(SVG_END_TAG);
-        }
-        return true;
+        return new Pair<>(faces, interpolatedOverlapRelation);
     }
 
     private void configure(final FoldedModelSVGConfig config) {
