@@ -24,6 +24,7 @@ import java.util.List;
 
 import oripa.domain.fold.halfedge.OriFace;
 import oripa.domain.fold.origeom.OverlapRelation;
+import oripa.graph.DirectedGraph;
 
 public class FaceSorter {
 
@@ -36,19 +37,32 @@ public class FaceSorter {
     }
 
     public List<OriFace> sortFaces(final boolean faceOrderFlip) {
-        ArrayList<OriFace> sortedFaces = new ArrayList<>();
+        int n = overlapRelation.getSize();
+        var graph = new DirectedGraph(n);
 
-        boolean[] isSorted = new boolean[faces.size()];
-        for (int i = 0; i < faces.size(); i++) {
-            for (int j = 0; j < overlapRelation.getSize(); j++) {
-                if (!isSorted[j]) {
-                    if (canAddFace(isSorted, overlapRelation, j)) {
-                        isSorted[j] = true;
-                        sortedFaces.add(faces.get(j));
-                        break;
-                    }
+        // build a graph
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (overlapRelation.isUpper(i, j)) {
+                    graph.addEdge(i, j);
                 }
             }
+        }
+
+        var resultAndRemain = graph.topologicalSort();
+        var result = resultAndRemain.v1();
+        var remain = resultAndRemain.v2();
+
+        List<OriFace> sortedFaces;
+
+        if (!remain.isEmpty()) {
+            // TODO: cut cycles, reconstruct graph and run topological sort
+            // again (very difficult).
+            sortedFaces = List.of();
+        } else {
+            sortedFaces = new ArrayList<>(
+                    result.stream()
+                            .map(faces::get).toList());
         }
 
         if (!faceOrderFlip) {
@@ -56,15 +70,5 @@ public class FaceSorter {
         }
 
         return sortedFaces;
-    }
-
-    private boolean canAddFace(final boolean[] isSorted, final OverlapRelation overlapRelation, final int j) {
-        for (int k = 0; k < isSorted.length; k++) {
-            if ((!isSorted[k])
-                    && overlapRelation.isLower(j, k)) {
-                return false;
-            }
-        }
-        return true;
     }
 }

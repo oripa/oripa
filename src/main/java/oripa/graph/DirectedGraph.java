@@ -1,0 +1,141 @@
+/**
+ * ORIPA - Origami Pattern Editor
+ * Copyright (C) 2013-     ORIPA OSS Project  https://github.com/oripa/oripa
+ * Copyright (C) 2005-2009 Jun Mitani         http://mitani.cs.tsukuba.ac.jp/
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package oripa.graph;
+
+import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import oripa.util.Pair;
+
+/**
+ * @author OUCHI Koji
+ *
+ */
+public class DirectedGraph {
+    private static Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+
+    private class Vertex {
+        private final Integer index;
+        private final List<Integer> outNeighbors = new LinkedList<>();
+
+        public Vertex(final int index) {
+            this.index = index;
+        }
+
+        public void addOutNeighbor(final Integer to) {
+            outNeighbors.add(to);
+        }
+
+        public void removeOutNeighbor(final Integer to) {
+            outNeighbors.remove(to);
+        }
+
+        public boolean hasOutNeighbor(final Integer to) {
+            return outNeighbors.contains(to);
+        }
+
+        public Integer index() {
+            return index;
+        }
+
+        @Override
+        public String toString() {
+            return "(" + index + "," + outNeighbors + ")";
+        }
+    }
+
+    private final List<Vertex> vertices;
+    private final List<Integer> incomingCounts;
+
+    public DirectedGraph(final int vertexCount) {
+        vertices = new ArrayList<>();
+        incomingCounts = new ArrayList<>();
+        for (int i = 0; i < vertexCount; i++) {
+            vertices.add(new Vertex(i));
+            incomingCounts.add(0);
+        }
+    }
+
+    private Vertex getVertex(final int index) {
+        return vertices.get(index);
+    }
+
+    public void addEdge(final int from, final int to) {
+        vertices.get(from).addOutNeighbor(to);
+        incomingCounts.set(to, incomingCounts.get(to) + 1);
+    }
+
+    public void removeEdge(final int from, final int to) {
+        vertices.get(from).removeOutNeighbor(to);
+        incomingCounts.set(to, incomingCounts.get(to) - 1);
+    }
+
+    public boolean hasEdge(final int from, final int to) {
+        return vertices.get(from).hasOutNeighbor(to);
+    }
+
+    public int countIncomingEdges(final int v) {
+        return incomingCounts.get(v);
+    }
+
+    private int countIncomingEdges(final Vertex v) {
+        return incomingCounts.get(v.index());
+    }
+
+    /**
+     * Kahn's algorithm.
+     *
+     * @return < list of sorted vertices, list of vertices of cycles >
+     */
+    public Pair<List<Integer>, List<Integer>> topologicalSort() {
+        var result = new LinkedList<Integer>();
+
+        // vertices with no incoming edges.
+        var sources = new LinkedList<Vertex>(vertices);
+
+        sources.removeIf(v -> countIncomingEdges(v) > 0);
+
+        while (!sources.isEmpty()) {
+            logger.atDebug().addKeyValue("sources", sources).log();
+
+            var v = sources.removeFirst();
+
+            result.add(v.index());
+
+            var iter = v.outNeighbors.iterator();
+            while (iter.hasNext()) {
+                var out = iter.next();
+                iter.remove();
+                removeEdge(v.index(), out);
+                if (countIncomingEdges(out) == 0) {
+                    sources.add(getVertex(out));
+                }
+            }
+        }
+
+        return new Pair<>(
+                result.stream().toList(),
+                vertices.stream().filter(v -> countIncomingEdges(v) > 0).map(Vertex::index).toList());
+    }
+}
