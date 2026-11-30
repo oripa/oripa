@@ -117,7 +117,7 @@ public class DirectedGraph {
         sources.removeIf(v -> countIncomingEdges(v) > 0);
 
         while (!sources.isEmpty()) {
-            logger.atDebug().addKeyValue("sources", sources).log();
+//            logger.atDebug().addKeyValue("sources", sources).log();
 
             var v = sources.removeFirst();
 
