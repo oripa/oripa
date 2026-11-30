@@ -65,6 +65,8 @@ public interface EstimationResultUIView extends View {
 
     double getEps();
 
+    double getDrawingScale();
+
     DistortionMethod getDistortionMethod();
 
     Vector2d getDistortionParameter();

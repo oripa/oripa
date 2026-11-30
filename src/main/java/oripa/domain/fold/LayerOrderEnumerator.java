@@ -113,10 +113,7 @@ class LayerOrderEnumerator {
         final double paperSize = origamiModel.getPaperSize();
         var subfaces = subfacesFactory.createSubFaces(faces, paperSize, eps);
 
-        logger.debug("#subface={}", subfaces.size());
-        // addKeyValue() seems not to work... See:
-        // https://jira.qos.ch/browse/SLF4J-600
-//		logger.atDebug().addKeyValue("subfaces.size()", subfaces.size()).log();
+        logger.atDebug().addKeyValue("#subface", subfaces.size()).log();
 
         // Set overlap relations based on valley/mountain folds information
         OverlapRelation overlapRelation;

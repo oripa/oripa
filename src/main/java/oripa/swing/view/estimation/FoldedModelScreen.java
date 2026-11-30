@@ -295,7 +295,7 @@ public class FoldedModelScreen extends JPanel
         g2d.draw(path2d);
     }
 
-    private double getFinalScale() {
+    double getFinalScale() {
         return scaleRate * Math.min(
                 BUFFERW / (domain.getWidth()),
                 BUFFERH / (domain.getHeight())) * 0.95;
