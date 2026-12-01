@@ -586,7 +586,19 @@ public class EstimationResultUI extends JPanel implements EstimationResultUIView
 
     @Override
     public void addExportButtonListener(final Runnable listener) {
-        addButtonListener(exportButton, listener);
+        addButtonListener(exportButton, () -> runExport(listener));
+    }
+
+    private void runExport(final Runnable exportListener) {
+        var frame = (JFrame) SwingUtilities.getWindowAncestor(this);
+
+        var dialog = new DialogWhileComputing(frame, resourceHolder);
+
+        var worker = new SimpleModalWorker(dialog, () -> {
+            exportListener.run();
+        }, (e) -> showErrorMessage(e));
+
+        worker.executeModal();
     }
 
     private void addButtonListener(final AbstractButton button, final Runnable listener) {
