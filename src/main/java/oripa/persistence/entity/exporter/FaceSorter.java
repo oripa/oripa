@@ -18,15 +18,20 @@
 
 package oripa.persistence.entity.exporter;
 
+import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import oripa.domain.fold.halfedge.OriFace;
 import oripa.domain.fold.origeom.OverlapRelation;
 import oripa.graph.DirectedGraph;
 
 public class FaceSorter {
+    private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     private final List<OriFace> faces;
     private final OverlapRelation overlapRelation;
@@ -56,19 +61,58 @@ public class FaceSorter {
         List<OriFace> sortedFaces;
 
         if (!remain.isEmpty()) {
-            // TODO: cut cycles, reconstruct graph and run topological sort
-            // again (very difficult).
-            sortedFaces = List.of();
-        } else {
-            sortedFaces = new ArrayList<>(
-                    result.stream()
-                            .map(faces::get).toList());
+            logger.atDebug().log("cyclic order exists.");
+            result = buildWithCycleCut();
+
+//            var spanning = graph.findSpanningTree();
+//            if (spanning == null) {
+//                return List.of();
+//            }
+//            resultAndRemain = spanning.topologicalSort();
+//            result = resultAndRemain.v1();
+//            remain = resultAndRemain.v2();
+//
+//            if (!remain.isEmpty()) {
+//                logger.atError().setMessage("spanningTree=" + spanning + ", topo=" + result).log();
+//                throw new IllegalStateException("could not find svg order.");
+//            }
         }
+
+        sortedFaces = new ArrayList<>(
+                result.stream()
+                        .map(faces::get).toList());
 
         if (!faceOrderFlip) {
             Collections.reverse(sortedFaces);
         }
 
         return sortedFaces;
+    }
+
+    private List<Integer> buildWithCycleCut() {
+        int n = overlapRelation.getSize();
+        var graph = new DirectedGraph(n);
+
+        logger.atDebug().log("start cycle cut.");
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (overlapRelation.isUpper(i, j)) {
+                    graph.addEdge(i, j);
+
+                    var resultAndRemain = graph.topologicalSort();
+
+                    if (!resultAndRemain.v2().isEmpty()) {
+                        graph.removeEdge(i, j);
+                    }
+                }
+            }
+        }
+
+//        logger.atDebug().addKeyValue("graph", graph).log();
+        var result = graph.topologicalSort().v1();
+
+        logger.atDebug().log("end cycle cut.");
+        return result;
     }
 }

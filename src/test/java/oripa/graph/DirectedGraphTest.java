@@ -62,9 +62,28 @@ class DirectedGraphTest {
         graph.addEdge(3, 0);
 
         var resultAndRemain = graph.topologicalSort();
-        var result = resultAndRemain.v1();
         var remain = resultAndRemain.v2();
 
         assertFalse(remain.isEmpty());
+    }
+
+    @Test
+    void testFindSpanningTree() {
+        var graph = new DirectedGraph(4);
+        graph.addEdge(0, 1);
+        graph.addEdge(0, 3);
+        graph.addEdge(1, 2);
+        graph.addEdge(2, 3);
+        graph.addEdge(3, 0);
+
+        var spanning = graph.findSpanningTree(0);
+
+        assertTrue(spanning.hasEdge(0, 3));
+        assertTrue(spanning.hasEdge(0, 1));
+        assertTrue(spanning.hasEdge(1, 2));
+
+        assertFalse(spanning.hasEdge(2, 3));
+        assertFalse(spanning.hasEdge(3, 0));
+
     }
 }

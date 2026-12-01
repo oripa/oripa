@@ -103,23 +103,38 @@ public class DirectedGraph {
         return incomingCounts.get(v.index());
     }
 
+    @Override
+    public DirectedGraph clone() {
+        var c = new DirectedGraph(vertices.size());
+
+        for (var v : vertices) {
+            for (var o : v.outNeighbors) {
+                c.addEdge(v.index(), o);
+            }
+        }
+
+        return c;
+    }
+
     /**
      * Kahn's algorithm.
      *
      * @return < list of sorted vertices, list of vertices of cycles >
      */
     public Pair<List<Integer>, List<Integer>> topologicalSort() {
+        var g = clone();
+
         var result = new LinkedList<Integer>();
 
         // vertices with no incoming edges.
-        var sources = new LinkedList<Vertex>(vertices);
+        var sources = new LinkedList<Vertex>(g.vertices);
 
-        sources.removeIf(v -> countIncomingEdges(v) > 0);
+        sources.removeIf(v -> g.countIncomingEdges(v) > 0);
 
         while (!sources.isEmpty()) {
-//            logger.atDebug().addKeyValue("sources", sources).log();
+            // logger.atDebug().addKeyValue("sources", sources).log();
 
-            var v = sources.removeFirst();
+            var v = sources.removeLast();
 
             result.add(v.index());
 
@@ -127,15 +142,72 @@ public class DirectedGraph {
             while (iter.hasNext()) {
                 var out = iter.next();
                 iter.remove();
-                removeEdge(v.index(), out);
-                if (countIncomingEdges(out) == 0) {
-                    sources.add(getVertex(out));
+                g.removeEdge(v.index(), out);
+                if (g.countIncomingEdges(out) == 0) {
+                    sources.add(g.getVertex(out));
                 }
             }
         }
 
         return new Pair<>(
                 result.stream().toList(),
-                vertices.stream().filter(v -> countIncomingEdges(v) > 0).map(Vertex::index).toList());
+                g.vertices.stream().filter(v -> g.countIncomingEdges(v) > 0).map(Vertex::index).toList());
+    }
+
+    public DirectedGraph findSpanningTree() {
+        int n = vertices.size();
+        for (int i = 0; i < n; i++) {
+            var spanning = findSpanningTree(i);
+            if (spanning != null) {
+                return spanning;
+            }
+        }
+        return null;
+    }
+
+    public DirectedGraph findSpanningTree(final int root) {
+        int n = vertices.size();
+        var spanning = new DirectedGraph(n);
+
+        var visitted = new boolean[n];
+        var visitting = new LinkedList<Integer>();
+
+        visitting.add(root);
+        visitted[root] = true;
+        int count = 0;
+
+        while (!visitting.isEmpty()) {
+            var v = visitting.removeLast();
+            count++;
+
+            for (var u : vertices.get(v).outNeighbors) {
+                if (!visitted[u] && hasEdge(v, u)) {
+                    visitted[u] = true;
+                    visitting.add(u);
+                    spanning.addEdge(v, u);
+                }
+            }
+        }
+
+        if (count < n) {
+            return null;
+        }
+
+        return spanning;
+    }
+
+    @Override
+    public String toString() {
+        var builder = new StringBuilder();
+
+        for (var v : vertices) {
+            builder.append("[");
+            builder.append(v.index());
+            builder.append(":");
+            builder.append(v.outNeighbors);
+            builder.append("]");
+        }
+
+        return builder.toString();
     }
 }
