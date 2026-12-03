@@ -21,6 +21,7 @@ package oripa.graph;
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
@@ -273,6 +274,9 @@ public class DirectedGraph {
         var indices = new ArrayList<>(IntStream.range(0, n).boxed().toList());
         if (randomized) {
             Collections.shuffle(indices);
+        } else {
+            // heuristics to reduce edge removal
+            indices.sort(Comparator.comparing((final Integer i) -> getVertex(i).outNeighbors.size()).reversed());
         }
 
         for (var i : indices) {
