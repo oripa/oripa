@@ -18,14 +18,20 @@
 
 package oripa.persistence.entity.exporter;
 
+import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import oripa.domain.fold.halfedge.OriFace;
 import oripa.domain.fold.origeom.OverlapRelation;
+import oripa.graph.DirectedGraph;
 
 public class FaceSorter {
+    private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     private final List<OriFace> faces;
     private final OverlapRelation overlapRelation;
@@ -36,20 +42,29 @@ public class FaceSorter {
     }
 
     public List<OriFace> sortFaces(final boolean faceOrderFlip) {
-        ArrayList<OriFace> sortedFaces = new ArrayList<>();
+        int n = overlapRelation.getSize();
+        var graph = buildGraph();
 
-        boolean[] isSorted = new boolean[faces.size()];
-        for (int i = 0; i < faces.size(); i++) {
-            for (int j = 0; j < overlapRelation.getSize(); j++) {
-                if (!isSorted[j]) {
-                    if (canAddFace(isSorted, overlapRelation, j)) {
-                        isSorted[j] = true;
-                        sortedFaces.add(faces.get(j));
-                        break;
-                    }
-                }
+        var resultAndRemain = graph.topologicalSort();
+        var result = resultAndRemain.v1();
+        var remain = resultAndRemain.v2();
+
+        if (!remain.isEmpty()) {
+            logger.atDebug().addKeyValue("cycleV rate", (double) remain.size() / n).log();
+
+            logger.atDebug().log("start cycle cut.");
+            result = graph.topologicalSortWithCycleCut();
+//            result = graph.makeDAGRandomly(100).topologicalSort().v1(); //fast but low quality
+            logger.atDebug().log("end cycle cut.");
+
+            if (result.size() < n) {
+                throw new IllegalStateException("failed to make acyclic.");
             }
         }
+
+        var sortedFaces = new ArrayList<>(
+                result.stream()
+                        .map(faces::get).toList());
 
         if (!faceOrderFlip) {
             Collections.reverse(sortedFaces);
@@ -58,13 +73,19 @@ public class FaceSorter {
         return sortedFaces;
     }
 
-    private boolean canAddFace(final boolean[] isSorted, final OverlapRelation overlapRelation, final int j) {
-        for (int k = 0; k < isSorted.length; k++) {
-            if ((!isSorted[k])
-                    && overlapRelation.isLower(j, k)) {
-                return false;
+    private DirectedGraph buildGraph() {
+        int n = overlapRelation.getSize();
+        var graph = new DirectedGraph(n);
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (overlapRelation.isUpper(i, j)) {
+                    graph.addEdge(i, j);
+                }
             }
         }
-        return true;
+
+        return graph;
     }
+
 }
