@@ -20,8 +20,12 @@ package oripa.graph;
 
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,7 +41,7 @@ public class DirectedGraph {
 
     private class Vertex {
         private final Integer index;
-        private final List<Integer> outNeighbors = new LinkedList<>();
+        private final Set<Integer> outNeighbors = new HashSet<>();
 
         public Vertex(final int index) {
             this.index = index;
@@ -66,6 +70,7 @@ public class DirectedGraph {
     }
 
     private final List<Vertex> vertices;
+    private int edgeCount = 0;
     private final List<Integer> incomingCounts;
 
     public DirectedGraph(final int vertexCount) {
@@ -83,11 +88,13 @@ public class DirectedGraph {
 
     public void addEdge(final int from, final int to) {
         vertices.get(from).addOutNeighbor(to);
+        edgeCount++;
         incomingCounts.set(to, incomingCounts.get(to) + 1);
     }
 
     public void removeEdge(final int from, final int to) {
         vertices.get(from).removeOutNeighbor(to);
+        edgeCount--;
         incomingCounts.set(to, incomingCounts.get(to) - 1);
     }
 
@@ -103,6 +110,10 @@ public class DirectedGraph {
         return incomingCounts.get(v.index());
     }
 
+    public int countEdges() {
+        return edgeCount;
+    }
+
     @Override
     public DirectedGraph clone() {
         var c = new DirectedGraph(vertices.size());
@@ -114,6 +125,10 @@ public class DirectedGraph {
         }
 
         return c;
+    }
+
+    public List<Integer> findSources() {
+        return vertices.stream().filter(v -> countIncomingEdges(v) == 0).map(Vertex::index).toList();
     }
 
     /**
@@ -154,46 +169,134 @@ public class DirectedGraph {
                 g.vertices.stream().filter(v -> g.countIncomingEdges(v) > 0).map(Vertex::index).toList());
     }
 
-    public DirectedGraph findSpanningTree() {
-        int n = vertices.size();
-        for (int i = 0; i < n; i++) {
-            var spanning = findSpanningTree(i);
-            if (spanning != null) {
-                return spanning;
+    /**
+     * Tries to find a directed acyclic graph with fewer removals of edges of
+     * cycles. Note that minimization of the number of edge removals is NP-Hard.
+     *
+     * @param trialCount
+     * @return
+     */
+    public DirectedGraph makeDAGRandomly(final int trialCount) {
+        DirectedGraph graph = new DirectedGraph(vertices.size());
+
+        for (int i = 0; i < trialCount; i++) {
+            var dag = makeDAG(true);
+            if (dag.countEdges() > graph.countEdges()) {
+                graph = dag;
             }
         }
-        return null;
+
+        logger.atDebug().addKeyValue("#edge", graph.countEdges()).log();
+        return graph;
     }
 
-    public DirectedGraph findSpanningTree(final int root) {
-        int n = vertices.size();
-        var spanning = new DirectedGraph(n);
+    public DirectedGraph makeDAG() {
+        var graph = makeDAG(false);
 
-        var visitted = new boolean[n];
-        var visitting = new LinkedList<Integer>();
+        logger.atDebug().addKeyValue("#edge", graph.countEdges()).log();
+        return graph;
+    }
 
-        visitting.add(root);
-        visitted[root] = true;
-        int count = 0;
+    private DirectedGraph makeDAG(final boolean randomized) {
+        var n = vertices.size();
 
-        while (!visitting.isEmpty()) {
-            var v = visitting.removeLast();
-            count++;
+        // 0 = unvisited, 1 = visiting (in active recursion stack), 2 = visited
+        byte[] state = new byte[n];
 
-            for (var u : vertices.get(v).outNeighbors) {
-                if (!visitted[u] && hasEdge(v, u)) {
-                    visitted[u] = true;
-                    visitting.add(u);
-                    spanning.addEdge(v, u);
+        // vertices with no incoming edges.
+        var sources = new ArrayList<Integer>(
+                IntStream.range(0, n)
+                        .filter(i -> countIncomingEdges(i) == 0).boxed().toList());
+
+        if (sources.isEmpty()) {
+            sources.add(randomized ? (int) (Math.random() * n) : 0);
+        }
+
+        var dag = new DirectedGraph(n);
+        for (var i : sources) {
+            makeDAG(i, state, dag, randomized);
+        }
+        return dag;
+    }
+
+    private void makeDAG(final int u, final byte[] state, final DirectedGraph dag, final boolean randomized) {
+        state[u] = 1; // Mark as currently visiting
+
+        var outNeighbors = new ArrayList<>(getVertex(u).outNeighbors);
+        if (randomized) {
+            Collections.shuffle(outNeighbors);
+        }
+
+        for (int v : outNeighbors) {
+            if (state[v] == 1) {
+                // Back edge detected: points to an ancestor in the current DFS
+                // path
+            } else {
+                dag.addEdge(u, v);
+                if (state[v] == 0) {
+                    makeDAG(v, state, dag, randomized);
                 }
             }
         }
 
-        if (count < n) {
-            return null;
+        state[u] = 2; // Mark as completely visited
+    }
+
+    /**
+     * Slow as O((V+E)^2) time but might result in better SVG output layering
+     * than {@link #makeDAGRandomly(int)}. Need more quality evaluations.
+     *
+     * @return
+     */
+    public List<Integer> topologicalSortWithCycleCut() {
+        return topologicalSortWithCycleCut(false);
+    }
+
+    public List<Integer> topologicalSortWithRandomCycleCut() {
+        return topologicalSortWithCycleCut(true);
+    }
+
+    private List<Integer> topologicalSortWithCycleCut(final boolean randomized) {
+
+        var resultAndRemain = topologicalSort();
+        List<Integer> cycleVertices = resultAndRemain.v2();
+
+        if (cycleVertices.isEmpty()) {
+            return resultAndRemain.v1();
         }
 
-        return spanning;
+        int n = vertices.size();
+        var graph = new DirectedGraph(n);
+        var onCycle = new boolean[n];
+        cycleVertices.forEach(v -> onCycle[v] = true);
+
+        var indices = new ArrayList<>(IntStream.range(0, n).boxed().toList());
+        if (randomized) {
+            Collections.shuffle(indices);
+        }
+
+        for (var i : indices) {
+            var outNeighbors = new ArrayList<>(getVertex(i).outNeighbors);
+            if (randomized) {
+                Collections.shuffle(outNeighbors);
+            }
+            for (int j : outNeighbors) {
+                graph.addEdge(i, j);
+
+                if (onCycle[i] && onCycle[j]) {
+                    var partialResultAndRemain = graph.topologicalSort();
+
+                    if (!partialResultAndRemain.v2().isEmpty()) {
+                        graph.removeEdge(i, j);
+                    }
+                }
+            }
+        }
+
+        logger.atDebug().addKeyValue("#edge", graph.countEdges()).log();
+        var result = graph.topologicalSort().v1();
+
+        return result;
     }
 
     @Override

@@ -43,42 +43,26 @@ public class FaceSorter {
 
     public List<OriFace> sortFaces(final boolean faceOrderFlip) {
         int n = overlapRelation.getSize();
-        var graph = new DirectedGraph(n);
-
-        // build a graph
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < n; j++) {
-                if (overlapRelation.isUpper(i, j)) {
-                    graph.addEdge(i, j);
-                }
-            }
-        }
+        var graph = buildGraph();
 
         var resultAndRemain = graph.topologicalSort();
         var result = resultAndRemain.v1();
         var remain = resultAndRemain.v2();
 
-        List<OriFace> sortedFaces;
-
         if (!remain.isEmpty()) {
-            logger.atDebug().log("cyclic order exists.");
-            result = buildWithCycleCut();
+            logger.atDebug().addKeyValue("cycleV rate", (double) remain.size() / n).log();
 
-//            var spanning = graph.findSpanningTree();
-//            if (spanning == null) {
-//                return List.of();
-//            }
-//            resultAndRemain = spanning.topologicalSort();
-//            result = resultAndRemain.v1();
-//            remain = resultAndRemain.v2();
-//
-//            if (!remain.isEmpty()) {
-//                logger.atError().setMessage("spanningTree=" + spanning + ", topo=" + result).log();
-//                throw new IllegalStateException("could not find svg order.");
-//            }
+            logger.atDebug().log("start cycle cut.");
+            result = graph.topologicalSortWithCycleCut();
+//            result = graph.makeDAGRandomly(100).topologicalSort().v1(); //fast but low quality
+            logger.atDebug().log("end cycle cut.");
+
+            if (result.size() < n) {
+                throw new IllegalStateException("failed to make acyclic.");
+            }
         }
 
-        sortedFaces = new ArrayList<>(
+        var sortedFaces = new ArrayList<>(
                 result.stream()
                         .map(faces::get).toList());
 
@@ -89,30 +73,19 @@ public class FaceSorter {
         return sortedFaces;
     }
 
-    private List<Integer> buildWithCycleCut() {
+    private DirectedGraph buildGraph() {
         int n = overlapRelation.getSize();
         var graph = new DirectedGraph(n);
-
-        logger.atDebug().log("start cycle cut.");
 
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
                 if (overlapRelation.isUpper(i, j)) {
                     graph.addEdge(i, j);
-
-                    var resultAndRemain = graph.topologicalSort();
-
-                    if (!resultAndRemain.v2().isEmpty()) {
-                        graph.removeEdge(i, j);
-                    }
                 }
             }
         }
 
-//        logger.atDebug().addKeyValue("graph", graph).log();
-        var result = graph.topologicalSort().v1();
-
-        logger.atDebug().log("end cycle cut.");
-        return result;
+        return graph;
     }
+
 }
