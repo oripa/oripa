@@ -27,6 +27,7 @@ import com.google.inject.Guice;
 
 import oripa.geom.GeomUtil;
 import oripa.inject.FileAccessServiceModule;
+import oripa.inject.PaintDomainModule;
 
 /**
  * @author OUCHI Koji
@@ -122,9 +123,8 @@ public class CommandLineInterfaceMain {
 
         try {
             var injector = Guice.createInjector(
-                    new FileAccessServiceModule()
-//					new PaintDomainModule(),
-            );
+                    new FileAccessServiceModule(),
+                    new PaintDomainModule());
 
             var parser = new DefaultParser();
             var line = parser.parse(options, args);

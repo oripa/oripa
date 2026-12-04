@@ -24,7 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import jakarta.inject.Inject;
-import oripa.application.FileAccessService;
+import oripa.application.main.DocFileAccess;
 import oripa.application.main.PaintContextService;
 import oripa.gui.presenter.main.PainterScreenPresenter;
 import oripa.gui.view.main.MainFrameView;
@@ -53,7 +53,7 @@ public class FileAccessPresentationLogic {
 
     private final PaintContextService paintContextService;
 
-    private final FileAccessService<Doc> dataFileAccess;
+    private final DocFileAccess dataFileAccess;
 
     private final Project project;
 
@@ -65,7 +65,7 @@ public class FileAccessPresentationLogic {
             final PainterScreenSetting screenSetting,
             final PaintContextService paintContextService,
             final Project project,
-            final FileAccessService<Doc> dataFileAccess) {
+            final DocFileAccess dataFileAccess) {
         this.view = view;
         this.childFrameManager = childFrameManager;
 
