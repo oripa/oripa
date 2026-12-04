@@ -1,5 +1,5 @@
 [versions]
-gson = "2.14.0"
+gson = "2.15.0"
 commons-cli = "1.11.0"
 log4j = "2.26.1"
 junit-jupiter = "6.1.3"
