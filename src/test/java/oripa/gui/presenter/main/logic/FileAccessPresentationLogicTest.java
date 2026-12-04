@@ -31,7 +31,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import oripa.application.FileAccessService;
+import oripa.application.main.DocFileAccess;
 import oripa.application.main.PaintContextService;
 import oripa.domain.cutmodel.CutModelOutlinesHolder;
 import oripa.domain.paint.PaintContext;
@@ -69,7 +69,7 @@ class FileAccessPresentationLogicTest {
     PaintContextService paintContextService;
 
     @Mock
-    FileAccessService<Doc> dataFileAccess;
+    DocFileAccess dataFileAccess;
 
     @Mock
     PaintContext paintContext;

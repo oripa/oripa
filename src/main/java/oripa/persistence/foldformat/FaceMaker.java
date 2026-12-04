@@ -134,7 +134,7 @@ public class FaceMaker {
         unusedDirectedEdges.remove(edge);
 
         if (face.get(0).intValue() == v) {
-            logger.debug("succeeded to make a face: " + face);
+            logger.trace("succeeded to make a face: " + face);
             return true;
         }
 

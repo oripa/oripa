@@ -271,7 +271,9 @@ public class MainFramePresenter {
     }
 
     private void beforeSave() {
+        logger.atDebug().log("start action before save");
         presentationLogic.modifySavingActions();
+        logger.atDebug().log("end action before save");
     }
 
     /**

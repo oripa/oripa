@@ -18,7 +18,11 @@
  */
 package oripa.application.main;
 
-import jakarta.inject.Inject;
+import java.lang.invoke.MethodHandles;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import oripa.application.FileAccessService;
 import oripa.domain.paint.PaintContext;
 import oripa.persistence.dao.FileDAO;
@@ -31,9 +35,11 @@ import oripa.persistence.doc.exporter.CreasePatternFOLDConfig;
  *
  */
 public class DocFileAccess extends FileAccessService<Doc> {
+    private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+
     private final PaintContext paintContext;
 
-    @Inject
+    // @Inject
     public DocFileAccess(final FileDAO<Doc> dao, final PaintContext paintContext) {
         super(dao);
         this.paintContext = paintContext;
@@ -45,6 +51,8 @@ public class DocFileAccess extends FileAccessService<Doc> {
     }
 
     private CreasePatternFOLDConfig createFOLDConfig() {
+        logger.atDebug().log("createFOLDConfig().");
+
         var config = new CreasePatternFOLDConfig();
         config.setEps(paintContext.getPointEps());
 

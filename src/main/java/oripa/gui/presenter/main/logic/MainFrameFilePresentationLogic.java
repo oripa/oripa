@@ -99,7 +99,7 @@ public class MainFrameFilePresentationLogic {
         var directory = fileHistory.getLastDirectory();
         var fileName = project.getDataFileName().orElse("newFile.opx");
 
-        logger.debug("saveFilelUsingGUI at {}, {}", directory, fileName);
+        logger.debug("saveFileUsingGUI at {}, {}", directory, fileName);
 
         File defaultFile = fileFactory.create(
                 directory,
