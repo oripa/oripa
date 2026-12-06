@@ -29,7 +29,7 @@ dependencies {
 }
 
 group = "oripa"
-version = "1.80"
+version = "1.81"
 description = "oripa"
 
 java {
