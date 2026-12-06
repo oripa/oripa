@@ -26,8 +26,8 @@ import org.apache.commons.cli.help.HelpFormatter;
 import com.google.inject.Guice;
 
 import oripa.geom.GeomUtil;
-import oripa.inject.FileAccessServiceModule;
-import oripa.inject.PaintDomainModule;
+import oripa.inject.FileAccessServiceCLIModule;
+import oripa.inject.FilePersistenceModule;
 
 /**
  * @author OUCHI Koji
@@ -123,8 +123,8 @@ public class CommandLineInterfaceMain {
 
         try {
             var injector = Guice.createInjector(
-                    new FileAccessServiceModule(),
-                    new PaintDomainModule());
+                    new FilePersistenceModule(),
+                    new FileAccessServiceCLIModule());
 
             var parser = new DefaultParser();
             var line = parser.parse(options, args);

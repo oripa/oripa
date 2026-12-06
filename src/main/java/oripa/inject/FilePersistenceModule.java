@@ -21,11 +21,7 @@ package oripa.inject;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 
-import jakarta.inject.Singleton;
-import oripa.application.FileAccessService;
-import oripa.application.main.DocFileAccess;
 import oripa.domain.fold.halfedge.OrigamiModel;
-import oripa.domain.paint.PaintContext;
 import oripa.persistence.dao.FileDAO;
 import oripa.persistence.dao.FileSelectionSupportSelector;
 import oripa.persistence.doc.Doc;
@@ -37,7 +33,7 @@ import oripa.util.file.FileFactory;
  * @author OUCHI Koji
  *
  */
-public class FileAccessServiceModule extends AbstractModule {
+public class FilePersistenceModule extends AbstractModule {
 
     @Override
     protected void configure() {
@@ -59,11 +55,6 @@ public class FileAccessServiceModule extends AbstractModule {
     }
 
     @Provides
-    FileAccessService<OrigamiModel> createOrigamiModelService(final FileDAO<OrigamiModel> dao) {
-        return new FileAccessService<OrigamiModel>(dao);
-    }
-
-    @Provides
     FileSelectionSupportSelector<Doc> createDocSelector(
             final DocFileSelectionSupportSelectorFactory selectorFactory,
             final FileFactory fileFactory) {
@@ -77,16 +68,4 @@ public class FileAccessServiceModule extends AbstractModule {
         return new FileDAO<Doc>(selector, fileFactory);
     }
 
-    // for CLI
-    @Provides
-    FileAccessService<Doc> createDocService(final FileDAO<Doc> dao) {
-        return new FileAccessService<Doc>(dao);
-    }
-
-    // for GUI
-    @Provides
-    @Singleton
-    DocFileAccess createDocFileAccess(final FileDAO<Doc> dao, final PaintContext paintContext) {
-        return new DocFileAccess(dao, paintContext);
-    }
 }

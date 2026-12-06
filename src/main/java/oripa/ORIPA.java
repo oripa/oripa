@@ -32,8 +32,9 @@ import oripa.gui.presenter.main.MainFramePresenter;
 import oripa.gui.view.main.MainFrameView;
 import oripa.inject.BindingModule;
 import oripa.inject.CreasePatternPresenterModule;
-import oripa.inject.FileAccessServiceModule;
+import oripa.inject.FileAccessServiceGUIModule;
 import oripa.inject.FileHistoryModule;
+import oripa.inject.FilePersistenceModule;
 import oripa.inject.MainViewOripaModule;
 import oripa.inject.MainViewSwingModule;
 import oripa.inject.PaintDomainModule;
@@ -60,7 +61,8 @@ public class ORIPA {
                         new MainViewOripaModule(),
                         new BindingModule(),
                         new CreasePatternPresenterModule(),
-                        new FileAccessServiceModule(),
+                        new FilePersistenceModule(),
+                        new FileAccessServiceGUIModule(),
                         new PaintDomainModule(),
                         new FileHistoryModule());
 
