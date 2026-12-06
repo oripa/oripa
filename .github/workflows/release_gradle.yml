@@ -14,7 +14,7 @@ jobs:
     steps:
       - name: Create Release
         id: create_release
-        uses: softprops/action-gh-release@v0.1.15
+        uses: softprops/action-gh-release@v3.0.5
         with:
           name: ORIPA ${{ github.ref_name }}
           draft: false
@@ -56,7 +56,7 @@ jobs:
 
       - name: Release (fat jar)
         if: matrix.os == 'ubuntu-latest'        
-        uses: softprops/action-gh-release@v0.1.15
+        uses: softprops/action-gh-release@v3.0.5
         with:
           tag_name: ${{ needs.create_release.outputs.tag-name }}
           files: build/libs/oripa*-all.jar
@@ -74,7 +74,7 @@ jobs:
         run: ./gradlew.bat clean jpackage
 
       - name: Release
-        uses: softprops/action-gh-release@v0.1.15
+        uses: softprops/action-gh-release@v3.0.5
         with:
           tag_name: ${{ needs.create_release.outputs.tag-name }}
           files: build/dist/*
