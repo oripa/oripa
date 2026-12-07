@@ -16,10 +16,6 @@ import oripa.vecmath.Vector2d;
  *
  */
 public interface PaintContext extends CreasePatternHolder {
-    boolean isTriangularGridMode();
-
-    void setTriangularGridMode(boolean enabled);
-
     // =================================================================================
     // Properties used by action state
     // =================================================================================
@@ -227,6 +223,10 @@ public interface PaintContext extends CreasePatternHolder {
     int getGridDivNum();
 
     void updateGrids();
+
+    boolean isTriangularGridMode();
+
+    void setTriangularGridMode(boolean enabled);
 
     /**
      * Returns unmodifiable list.

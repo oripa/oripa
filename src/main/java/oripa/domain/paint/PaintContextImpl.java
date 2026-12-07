@@ -353,7 +353,8 @@ class PaintContextImpl implements PaintContext {
         return points;
     }
 
-    public void setTriangularGridMode(boolean enabled) {
+    @Override
+    public void setTriangularGridMode(final boolean enabled) {
         if (this.triangularGridMode != enabled) {
 
             this.triangularGridMode = enabled;
@@ -361,6 +362,7 @@ class PaintContextImpl implements PaintContext {
         }
     }
 
+    @Override
     public boolean isTriangularGridMode() {
         return triangularGridMode;
     }
