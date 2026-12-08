@@ -131,4 +131,9 @@ public class Project implements PropertyHolder {
         this.property = property;
     }
 
+    @Override
+    public String toString() {
+        return "@" + dataFilePath;
+    }
+
 }
