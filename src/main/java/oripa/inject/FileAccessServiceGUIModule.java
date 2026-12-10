@@ -24,8 +24,8 @@ import com.google.inject.Provides;
 import jakarta.inject.Singleton;
 import oripa.application.FileAccessService;
 import oripa.application.main.DocFileAccess;
+import oripa.application.main.PaintContextService;
 import oripa.domain.fold.halfedge.OrigamiModel;
-import oripa.domain.paint.PaintContext;
 import oripa.persistence.dao.FileDAO;
 import oripa.persistence.doc.Doc;
 
@@ -41,8 +41,8 @@ public class FileAccessServiceGUIModule extends AbstractModule {
 
     @Provides
     @Singleton
-    DocFileAccess createDocFileAccess(final FileDAO<Doc> dao, final PaintContext paintContext) {
-        return new DocFileAccess(dao, paintContext);
+    DocFileAccess createDocFileAccess(final FileDAO<Doc> dao, final PaintContextService paintContextService) {
+        return new DocFileAccess(dao, paintContextService.getPaintContext());
     }
 
 }

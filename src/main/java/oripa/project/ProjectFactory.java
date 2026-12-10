@@ -16,34 +16,27 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package oripa.gui.presenter.creasepattern;
+package oripa.project;
+
+import jakarta.inject.Inject;
+import oripa.domain.paint.PaintContextFactory;
+import oripa.domain.projectprop.Property;
 
 /**
  * @author OUCHI Koji
  *
  */
-public class CreasePatternPresentationContext {
-    private final CreasePatternViewContext viewContext;
-    private final MouseActionHolder actionHolder;
-    private final TypeForChangeContext typeForChangeContext;
+public class ProjectFactory {
+    private final PaintContextFactory paintContextFactory;
 
-    public CreasePatternPresentationContext(final CreasePatternViewContext viewContext,
-            final MouseActionHolder actionHolder,
-            final TypeForChangeContext typeForChangeContext) {
-        this.viewContext = viewContext;
-        this.actionHolder = actionHolder;
-        this.typeForChangeContext = typeForChangeContext;
+    @Inject
+    public ProjectFactory(final PaintContextFactory paintContextFactory) {
+        this.paintContextFactory = paintContextFactory;
     }
 
-    public CreasePatternViewContext getViewContext() {
-        return viewContext;
-    }
+    public Project create(final Property property, final String name) {
+        var paintContext = paintContextFactory.createContext();
 
-    public MouseActionHolder getActionHolder() {
-        return actionHolder;
-    }
-
-    public TypeForChangeContext getTypeForChangeContext() {
-        return typeForChangeContext;
+        return new Project(property, name, paintContext);
     }
 }

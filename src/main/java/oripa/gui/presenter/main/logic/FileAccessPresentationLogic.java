@@ -34,7 +34,8 @@ import oripa.gui.view.util.ColorUtil;
 import oripa.persistence.dao.DataAccessException;
 import oripa.persistence.dao.FileType;
 import oripa.persistence.doc.Doc;
-import oripa.project.Project;
+import oripa.project.ProjectFactory;
+import oripa.project.ProjectHolder;
 
 /**
  * @author OUCHI Koji
@@ -53,9 +54,11 @@ public class FileAccessPresentationLogic {
 
     private final PaintContextService paintContextService;
 
+    private final ProjectHolder projectHolder;
+
     private final DocFileAccess dataFileAccess;
 
-    private final Project project;
+    private final ProjectFactory projectFactory;
 
     @Inject
     public FileAccessPresentationLogic(
@@ -64,7 +67,8 @@ public class FileAccessPresentationLogic {
             final PainterScreenPresenter screenPresenter,
             final PainterScreenSetting screenSetting,
             final PaintContextService paintContextService,
-            final Project project,
+            final ProjectHolder projectHolder,
+            final ProjectFactory projectFactory,
             final DocFileAccess dataFileAccess) {
         this.view = view;
         this.childFrameManager = childFrameManager;
@@ -74,7 +78,8 @@ public class FileAccessPresentationLogic {
 
         this.paintContextService = paintContextService;
 
-        this.project = project;
+        this.projectHolder = projectHolder;
+        this.projectFactory = projectFactory;
 
         this.dataFileAccess = dataFileAccess;
 
@@ -92,7 +97,7 @@ public class FileAccessPresentationLogic {
     public String saveFile(final String path, final FileType<Doc> type)
             throws DataAccessException, IllegalArgumentException {
         try {
-            var doc = Doc.forSaving(paintContextService.getCreasePattern(), project.getProperty());
+            var doc = Doc.forSaving(paintContextService.getCreasePattern(), projectHolder.get().getProperty());
             dataFileAccess.saveFile(doc, path, type);
 
         } catch (DataAccessException | IllegalArgumentException e) {
@@ -120,8 +125,9 @@ public class FileAccessPresentationLogic {
             var docOpt = dataFileAccess.loadFile(filePath);
             return docOpt
                     .map(doc -> {
-                        project.setProperty(doc.getProperty());
-                        project.setDataFilePath(filePath);
+                        var project = projectFactory.create(doc.getProperty(), filePath);
+                        var context = project.getPaintContext();
+                        projectHolder.set(project);
 
                         var property = project.getProperty();
                         view.setEstimationResultColors(
@@ -129,9 +135,12 @@ public class FileAccessPresentationLogic {
                                 ColorUtil.convertCodeToColor(property.extractBackColorCode()));
 
                         screenSetting.setGridVisible(false);
+
+                        paintContextService.setPaintContext(context);
                         paintContextService
                                 .setCreasePatternToPaintContext(
                                         doc.getCreasePattern());
+
                         screenPresenter.updateCameraCenter();
                         screenPresenter.clearPaperDomainOfModel();
                         return filePath;
@@ -139,7 +148,7 @@ public class FileAccessPresentationLogic {
         } catch (DataAccessException | IllegalArgumentException e) {
             logger.error("failed to load", e);
             view.showLoadFailureErrorMessage(e);
-            return project.getDataFilePath();
+            return projectHolder.get().getDataFilePath();
         }
     }
 

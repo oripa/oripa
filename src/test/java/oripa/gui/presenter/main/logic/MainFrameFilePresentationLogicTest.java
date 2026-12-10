@@ -46,6 +46,7 @@ import oripa.persistence.dao.DataAccessException;
 import oripa.persistence.dao.FileType;
 import oripa.persistence.doc.Doc;
 import oripa.project.Project;
+import oripa.project.ProjectHolder;
 import oripa.util.file.FileFactory;
 
 /**
@@ -68,7 +69,7 @@ class MainFrameFilePresentationLogicTest {
     DocFileAccess docFileAccess;
 
     @Mock
-    Project project;
+    ProjectHolder projectHolder;
 
     @Mock
     FileHistory fileHistory;
@@ -99,7 +100,10 @@ class MainFrameFilePresentationLogicTest {
         void succeeds() {
             var path = "path";
 
+            Project project = mock();
             when(project.getDataFilePath()).thenReturn(path);
+            when(projectHolder.get()).thenReturn(project);
+
             FileType<Doc> type = mock();
 
             // execute
@@ -117,7 +121,9 @@ class MainFrameFilePresentationLogicTest {
 
             when(fileHistory.getLastDirectory()).thenReturn("directory");
 
+            Project project = mock();
             when(project.getDataFileName()).thenReturn(Optional.of("file name"));
+            when(projectHolder.get()).thenReturn(project);
 
             File defaultFile = mock();
             when(defaultFile.getPath()).thenReturn("path");
@@ -148,7 +154,9 @@ class MainFrameFilePresentationLogicTest {
 
             when(fileHistory.getLastDirectory()).thenReturn("directory");
 
+            Project project = mock();
             when(project.getDataFileName()).thenReturn(Optional.empty());
+            when(projectHolder.get()).thenReturn(project);
 
             File defaultFile = mock();
             when(defaultFile.getPath()).thenReturn("path");
@@ -179,8 +187,10 @@ class MainFrameFilePresentationLogicTest {
 
             when(fileHistory.getLastDirectory()).thenReturn("directory");
 
+            Project project = mock();
             when(project.getDataFileName()).thenReturn(Optional.of("file name"));
             when(project.getDataFilePath()).thenReturn("project path");
+            when(projectHolder.get()).thenReturn(project);
 
             File defaultFile = mock();
             when(defaultFile.getPath()).thenReturn("path");
@@ -208,9 +218,11 @@ class MainFrameFilePresentationLogicTest {
 
             when(fileHistory.getLastDirectory()).thenReturn("directory");
 
+            Project project = mock();
             String projectPath = "project path";
             when(project.getDataFileName()).thenReturn(Optional.of("file name"));
             when(project.getDataFilePath()).thenReturn(projectPath);
+            when(projectHolder.get()).thenReturn(project);
 
             File defaultFile = mock();
             when(defaultFile.getPath()).thenReturn("path");

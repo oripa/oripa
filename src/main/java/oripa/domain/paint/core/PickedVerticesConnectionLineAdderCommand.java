@@ -18,6 +18,11 @@
  */
 package oripa.domain.paint.core;
 
+import java.lang.invoke.MethodHandles;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import oripa.domain.paint.PaintContext;
 import oripa.value.OriLine;
 
@@ -30,6 +35,8 @@ import oripa.value.OriLine;
  *
  */
 public class PickedVerticesConnectionLineAdderCommand extends ValidatablePaintCommand {
+    private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+
     private final PaintContext context;
     private final OriLine.Type type;
 
@@ -53,6 +60,7 @@ public class PickedVerticesConnectionLineAdderCommand extends ValidatablePaintCo
         var p1 = context.popVertex().get();
 
         if (type == null) {
+            logger.atWarn().log("type is null.");
             context.clear(false);
             return;
         }

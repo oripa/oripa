@@ -22,6 +22,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import jakarta.inject.Inject;
+import oripa.application.main.PaintContextService;
 import oripa.domain.paint.PaintContext;
 import oripa.gui.bind.state.BindingObjectFactoryFacade;
 import oripa.gui.presenter.creasepattern.DeleteSelectedLinesActionListener;
@@ -37,21 +38,25 @@ import oripa.resource.StringID;
  */
 public class MainFramePaintMenuListenerFactory {
 
-    final PaintContext paintContext;
-    final MouseActionHolder mouseActionHolder;
-    final BindingObjectFactoryFacade bindingFactory;
+    private final PaintContextService paintContextService;
+    private final MouseActionHolder mouseActionHolder;
+    private final BindingObjectFactoryFacade bindingFactory;
 
     @Inject
     public MainFramePaintMenuListenerFactory(
-            final PaintContext paintContext,
+            final PaintContextService paintContextService,
             final MouseActionHolder mouseActionHolder,
             final BindingObjectFactoryFacade bindingFactory
 
     ) {
-        this.paintContext = paintContext;
+        this.paintContextService = paintContextService;
         this.mouseActionHolder = mouseActionHolder;
         this.bindingFactory = bindingFactory;
 
+    }
+
+    private PaintContext getPaintContext() {
+        return paintContextService.getPaintContext();
     }
 
     public Runnable createChangeOutlineButtonListener() {
@@ -74,12 +79,12 @@ public class MainFramePaintMenuListenerFactory {
     }
 
     private boolean detectCopyPasteError() {
-        return paintContext.countSelectedLines() == 0;
+        return getPaintContext().countSelectedLines() == 0;
     }
 
     public Runnable createSelectAllLineActionListener() {
         var selectAllState = bindingFactory.createState(StringID.SELECT_ALL_LINE_ID);
-        var selectAllListener = new SelectAllLineActionListener(paintContext);
+        var selectAllListener = new SelectAllLineActionListener(paintContextService);
 
         return () -> {
             selectAllState.performActions();
@@ -89,13 +94,13 @@ public class MainFramePaintMenuListenerFactory {
 
     public Runnable createUnselectAllItemsActionListener(final ScreenUpdater screenUpdater) {
         var statePopper = bindingFactory.createStatePopperForState();
-        return new UnselectAllItemsActionListener(mouseActionHolder, paintContext, statePopper,
+        return new UnselectAllItemsActionListener(mouseActionHolder, paintContextService, statePopper,
                 screenUpdater);
 
     }
 
     public Runnable createDeleteSelectedLinesActionListener(final ScreenUpdater screenUpdater) {
-        return new DeleteSelectedLinesActionListener(paintContext, screenUpdater);
+        return new DeleteSelectedLinesActionListener(paintContextService, screenUpdater);
     }
 
     public Runnable createImportButtonListener(final Consumer<Runnable> importFileUsingGUI) {

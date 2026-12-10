@@ -58,9 +58,6 @@ public class Solution {
     }
 
     public void insertProject(final Project project, final int index) {
-//        if (projects.stream().anyMatch(p -> p.getDataFilePath().equals(project.getDataFilePath()))) {
-//            throw new IllegalArgumentException(project.getDataFilePath() + " is already added.");
-//        }
         projects.add(index, project);
     }
 

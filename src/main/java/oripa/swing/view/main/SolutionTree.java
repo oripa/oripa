@@ -21,12 +21,16 @@ package oripa.swing.view.main;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
 import java.awt.datatransfer.UnsupportedFlavorException;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 import javax.swing.DropMode;
 import javax.swing.JComponent;
@@ -42,21 +46,20 @@ import javax.swing.tree.TreePath;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import oripa.project.Project;
-import oripa.solution.Solution;
-
 /**
  * @author OUCHI Koji
  *
  */
-public class SolutionTree extends JTree implements TreeModelListener {
+public class SolutionTree<T> extends JTree implements TreeModelListener {
 
     private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private static final long serialVersionUID = 1L;
 
-    private Solution solution;
+    private Consumer<T> itemDoubleClickListener;
+    private Consumer<Integer> nodeRemovedListener;
+    private BiConsumer<T, Integer> nodeInsertedListener;
 
-    record TreeNodeData(String name, String filePath, Project project) {
+    public static record TreeNodeData<T>(String name, String filePath, T item) {
         @Override
         public final String toString() {
             return name;
@@ -259,38 +262,51 @@ public class SolutionTree extends JTree implements TreeModelListener {
 
         setTransferHandler(transferHandler);
 
+        addMouseListener(new MouseAdapter() {
+
+            @Override
+            public void mouseClicked(final MouseEvent e) {
+                TreePath path = getPathForLocation(e.getX(), e.getY());
+                if (path == null) {
+                    return;
+                }
+                if (e.getClickCount() == 2) {
+                    logger.atDebug().log("double click on tree.");
+                    var node = (DefaultMutableTreeNode) path.getLastPathComponent();
+
+                    @SuppressWarnings("unchecked")
+                    var data = (TreeNodeData<T>) node.getUserObject();
+                    var item = data.item();
+                    if (item != null) {
+                        logger.atDebug().log("firing double click event.");
+                        itemDoubleClickListener.accept(item);
+                    }
+                }
+            }
+        });
     }
 
     @Override
     public void treeStructureChanged(final TreeModelEvent e) {
-
-        logger.atDebug().log("tree structure changed: {}", solution);
     }
 
     @Override
     public void treeNodesRemoved(final TreeModelEvent e) {
-        logger.atDebug().log("tree remove start: {}", solution);
 
         DefaultMutableTreeNode parentNode = (DefaultMutableTreeNode) (e.getTreePath().getLastPathComponent());
         if (parentNode.isRoot()) {
-
-            logger.atDebug().log("parent is root.");
-
             for (int index : e.getChildIndices()) {
 
-                logger.atDebug().log("child index:{}", index);
+                logger.atDebug().log("remove child index:{}", index);
 
-                // not correct if the number of removal is more than 1.
-                solution.removeProject(index);
+                nodeRemovedListener.accept(index);
             }
         }
-        logger.atDebug().log("tree remove end: {}", solution);
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     public void treeNodesInserted(final TreeModelEvent e) {
-        logger.atDebug().log("tree insert start: {}", solution);
-
         var parentNode = (DefaultMutableTreeNode) (e.getTreePath().getLastPathComponent());
 
         if (parentNode.isRoot()) {
@@ -302,12 +318,11 @@ public class SolutionTree extends JTree implements TreeModelListener {
 
                 if (node.getUserObject() instanceof TreeNodeData data) {
                     logger.atDebug().log("insert:{}", data);
-                    solution.insertProject(data.project(), index);
+                    var item = (T) data.item();
+                    nodeInsertedListener.accept(item, index);
                 }
             }
         }
-
-        logger.atDebug().log("tree insert end: {}", solution);
     }
 
     @Override
@@ -315,17 +330,27 @@ public class SolutionTree extends JTree implements TreeModelListener {
 
     }
 
-    public void setSolution(final Solution solution) {
-        this.solution = solution;
+    public void setSolution(final TreeNodeData<T> root, final List<TreeNodeData<T>> items) {
         var solutionNode = new DefaultMutableTreeNode(
-                new TreeNodeData(solution.getSolutionName(), solution.getSolutionPath(), null));
+                new TreeNodeData<T>(root.name(), root.filePath(), root.item()));
 
-        for (var project : solution.getProjects()) {
-            solutionNode.add(new DefaultMutableTreeNode(
-                    new TreeNodeData(project.getDataFileName().orElseThrow(), project.getDataFilePath(), project)));
+        for (var item : items) {
+            solutionNode.add(new DefaultMutableTreeNode(item));
         }
 
         setModel(new DefaultTreeModel(solutionNode));
         getModel().addTreeModelListener(this);
+    }
+
+    public void setItemDoubleClickListener(final Consumer<T> listener) {
+        itemDoubleClickListener = listener;
+    }
+
+    public void setNodeRemovedListener(final Consumer<Integer> listener) {
+        nodeRemovedListener = listener;
+    }
+
+    public void setNodeInsertedListener(final BiConsumer<T, Integer> listener) {
+        nodeInsertedListener = listener;
     }
 }

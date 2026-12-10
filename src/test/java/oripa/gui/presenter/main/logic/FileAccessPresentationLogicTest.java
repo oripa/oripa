@@ -34,7 +34,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import oripa.application.main.DocFileAccess;
 import oripa.application.main.PaintContextService;
 import oripa.domain.cutmodel.CutModelOutlinesHolder;
-import oripa.domain.paint.PaintContext;
 import oripa.domain.projectprop.Property;
 import oripa.gui.presenter.main.PainterScreenPresenter;
 import oripa.gui.view.main.MainFrameView;
@@ -43,6 +42,8 @@ import oripa.gui.view.util.ChildFrameManager;
 import oripa.persistence.dao.DataAccessException;
 import oripa.persistence.doc.Doc;
 import oripa.project.Project;
+import oripa.project.ProjectFactory;
+import oripa.project.ProjectHolder;
 
 /**
  * @author OUCHI Koji
@@ -72,16 +73,19 @@ class FileAccessPresentationLogicTest {
     DocFileAccess dataFileAccess;
 
     @Mock
-    PaintContext paintContext;
-    @Mock
     CutModelOutlinesHolder cutModelOutlinesHolder;
     @Mock
-    Project project;
+    ProjectHolder projectHolder;
+    @Mock
+    ProjectFactory projectFactory;
 
     @Nested
     class TestSaveFile {
         @Test
         void succeeds() {
+
+            Project project = mock();
+            when(projectHolder.get()).thenReturn(project);
 
             // execute
             var selectedPath = presentationLogic.saveFile("path", mock());
@@ -106,6 +110,9 @@ class FileAccessPresentationLogicTest {
             when(loadedDoc.getCreasePattern()).thenReturn(mock());
             when(dataFileAccess.loadFile(eq(path))).thenReturn(Optional.of(loadedDoc));
 
+            Project project = mock();
+            when(projectFactory.create(loadedProperty, path)).thenReturn(project);
+
             Property currentProperty = mock();
             when(project.getProperty()).thenReturn(currentProperty);
 
@@ -117,8 +124,7 @@ class FileAccessPresentationLogicTest {
             verify(childFrameManager).closeAll(view);
 
             verify(dataFileAccess).loadFile(path);
-            verify(project).setProperty(loadedProperty);
-            verify(project).setDataFilePath(anyString());
+
             verify(view).setEstimationResultColors(any(), any());
             verify(screenSetting).setGridVisible(false);
             verify(paintContextService).setCreasePatternToPaintContext(any());
@@ -139,12 +145,12 @@ class FileAccessPresentationLogicTest {
 
             assertNull(loadedPath);
 
+            verify(projectHolder, never()).get();
+
             verify(childFrameManager).closeAll(view);
 
             verify(dataFileAccess).loadFile(path);
 
-            verify(project, never()).setProperty(any());
-            verify(project, never()).setDataFilePath(anyString());
             verify(view, never()).setEstimationResultColors(any(), any());
             verify(screenSetting, never()).setGridVisible(anyBoolean());
             verify(paintContextService, never())
@@ -156,6 +162,9 @@ class FileAccessPresentationLogicTest {
         void noChangesWhenDataAccessErrors() {
 
             doThrow(DataAccessException.class).when(dataFileAccess).loadFile(anyString());
+
+            Project project = mock();
+            when(projectHolder.get()).thenReturn(project);
 
             when(project.getDataFilePath()).thenReturn("project path");
 

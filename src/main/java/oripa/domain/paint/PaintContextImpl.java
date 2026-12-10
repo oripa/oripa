@@ -390,7 +390,7 @@ class PaintContextImpl implements PaintContext {
 
     @Override
     public String toString() {
-        return "PaintContext: #line=" + pickedLines.size() +
+        return "PaintContext(" + System.identityHashCode(this) + "): #line=" + pickedLines.size() +
                 ", #vertex=" + pickedVertices.size();
     }
 

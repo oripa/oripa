@@ -35,7 +35,7 @@ import oripa.gui.view.main.MainFrameView;
 import oripa.gui.view.util.ColorUtil;
 import oripa.persistence.dao.FileType;
 import oripa.persistence.doc.Doc;
-import oripa.project.Project;
+import oripa.project.ProjectHolder;
 import oripa.resource.ResourceHolder;
 import oripa.resource.ResourceKey;
 import oripa.resource.StringID;
@@ -57,7 +57,7 @@ public class MainFramePresentationLogic {
     private final ClearActionPresentationLogic clearActionPresentationLogic;
     private final IniFileAccessPresentationLogic iniFileAccessPresentationLogic;
 
-    private final Project project;
+    private final ProjectHolder projectHolder;
 
     private final FileHistory fileHistory;
 
@@ -72,7 +72,7 @@ public class MainFramePresentationLogic {
             final ClearActionPresentationLogic clearActionPresentationLogic,
             final UndoRedoPresentationLogic undoRedoPresentationLogic,
             final IniFileAccessPresentationLogic iniFileAccessPresentationLogic,
-            final Project project,
+            final ProjectHolder projectHolder,
             final FileHistory fileHistory,
             final ResourceHolder resourceHolder) {
 
@@ -82,7 +82,7 @@ public class MainFramePresentationLogic {
         this.clearActionPresentationLogic = clearActionPresentationLogic;
         this.iniFileAccessPresentationLogic = iniFileAccessPresentationLogic;
 
-        this.project = project;
+        this.projectHolder = projectHolder;
 
         this.fileHistory = fileHistory;
 
@@ -156,6 +156,8 @@ public class MainFramePresentationLogic {
     }
 
     private String getTitleText() {
+        var project = projectHolder.get();
+
         var defaultFileName = resourceHolder.getString(ResourceKey.DEFAULT, StringID.Default.FILE_NAME_ID);
         var fileName = project.getDataFileName().orElse(defaultFileName);
 
@@ -168,6 +170,8 @@ public class MainFramePresentationLogic {
      *
      */
     public void updateMenu() {
+        var project = projectHolder.get();
+
         var filePath = project.getDataFilePath();
 
         if (!project.isProjectFile()) {
@@ -238,6 +242,8 @@ public class MainFramePresentationLogic {
     }
 
     public void setEstimationResultSaveColors(final Color front, final Color back) {
+        var project = projectHolder.get();
+
         var property = project.getProperty();
         property.putFrontColorCode(ColorUtil.convertColorToCode(front));
         property.putBackColorCode(ColorUtil.convertColorToCode(back));

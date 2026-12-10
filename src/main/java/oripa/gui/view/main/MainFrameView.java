@@ -23,6 +23,8 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import oripa.gui.view.FrameView;
+import oripa.project.Project;
+import oripa.solution.Solution;
 
 /**
  * @author OUCHI Koji
@@ -106,6 +108,17 @@ public interface MainFrameView extends FrameView {
     void addMRUFilesMenuItemUpdateListener(Consumer<Integer> listener);
 
     void addWindowClosingListener(Runnable listener);
+
+    // --------------------------------------------------------
+    // solution tree
+
+    void setSolution(Solution solution);
+
+    void setSolutionTreeItemDoubleClickListener(Consumer<Project> listener);
+
+    void setSolutionTreeNodeRemovedListener(Consumer<Integer> listener);
+
+    void setSolutionTreeNodeInsertedListener(BiConsumer<Project, Integer> listener);
 
     // --------------------------------------------------------
 

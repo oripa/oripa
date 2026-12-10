@@ -1,21 +1,21 @@
 package oripa.gui.presenter.creasepattern;
 
-import oripa.domain.paint.PaintContext;
+import oripa.application.main.PaintContextService;
 import oripa.domain.paint.deleteline.SelectedLineDeleterCommand;
 
 public class DeleteSelectedLinesActionListener implements Runnable {
-    private final PaintContext context;
+    private final PaintContextService paintContextService;
     private final ScreenUpdater screenUpdater;
 
-    public DeleteSelectedLinesActionListener(final PaintContext aContext,
+    public DeleteSelectedLinesActionListener(final PaintContextService paintContextService,
             final ScreenUpdater updater) {
-        context = aContext;
+        this.paintContextService = paintContextService;
         screenUpdater = updater;
     }
 
     @Override
     public void run() {
-        var command = new SelectedLineDeleterCommand(context);
+        var command = new SelectedLineDeleterCommand(paintContextService.getPaintContext());
         command.execute();
 
         screenUpdater.updateScreen();

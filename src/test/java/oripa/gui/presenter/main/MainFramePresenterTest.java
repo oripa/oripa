@@ -45,6 +45,7 @@ import oripa.persistence.dao.FileType;
 import oripa.persistence.doc.Doc;
 import oripa.persistence.doc.DocFileTypes;
 import oripa.project.Project;
+import oripa.project.ProjectHolder;
 import oripa.resource.ResourceKey;
 
 /**
@@ -67,7 +68,7 @@ class MainFramePresenterTest {
     BindingObjectFactoryFacade bindingFactory;
 
     @Mock
-    Project project;
+    ProjectHolder projectHolder;
 
     @Mock
     PaintContextService paintContextService;
@@ -201,6 +202,8 @@ class MainFramePresenterTest {
 
                 @Test
                 void propertyDialogShouldBeShown() {
+                    Project project = mock();
+                    when(projectHolder.get()).thenReturn(project);
 
                     PropertyDialogPresenter dialogPresenter = mock();
                     when(dialogPresenterFactory.createPropertyDialogPresenter(view, project))
@@ -434,6 +437,9 @@ class MainFramePresenterTest {
 
                     try (var projectStatic = mockStatic(Project.class)) {
 
+                        Project project = mock();
+                        when(projectHolder.get()).thenReturn(project);
+
                         String path = "path";
                         FileType<Doc> fileType = mock();
                         when(project.getProjectFileType()).thenReturn(Optional.of(fileType));
@@ -465,6 +471,9 @@ class MainFramePresenterTest {
                     try (var projectStatic = mockStatic(Project.class)) {
 
                         String path = "path";
+
+                        Project project = mock();
+                        when(projectHolder.get()).thenReturn(project);
 
                         when(project.getProjectFileType()).thenReturn(Optional.empty());
                         projectStatic.when(() -> Project.projectFileTypeMatch(path)).thenReturn(false);
@@ -501,6 +510,9 @@ class MainFramePresenterTest {
 
                     try (var projectStatic = mockStatic(Project.class)) {
                         String path = "path";
+                        Project project = mock();
+
+                        when(projectHolder.get()).thenReturn(project);
 
                         projectStatic.when(() -> Project.projectFileTypeMatch(path)).thenReturn(true);
 
@@ -531,9 +543,9 @@ class MainFramePresenterTest {
             void verifyAfterSave(
                     final boolean projectFileTypeMatch,
                     final String path) {
+                verify(projectHolder, atLeastOnce()).get();
                 if (projectFileTypeMatch) {
                     verify(paintContextService).clearCreasePatternChanged();
-                    verify(project).setDataFilePath(path);
                 }
                 verify(presentationLogic).updateMenu();
                 verify(presentationLogic, atLeastOnce()).updateTitleText();
@@ -659,9 +671,10 @@ class MainFramePresenterTest {
             void verifyNoCallsAfterExport(
                     final boolean projectFileTypeMatch,
                     final String path) {
+
                 if (projectFileTypeMatch) {
                     verify(paintContextService, never()).clearCreasePatternChanged();
-                    verify(project, never()).setDataFilePath(path);
+                    verify(projectHolder, never()).set(any());
                 }
                 verify(presentationLogic, never()).updateMenu();
                 verify(presentationLogic).updateTitleText();
@@ -737,7 +750,7 @@ class MainFramePresenterTest {
                 presentationLogic,
                 dialogPresenterFactory,
                 paintMenuListenerFactory,
-                project,
+                projectHolder,
                 paintContextService,
                 plugins);
     }

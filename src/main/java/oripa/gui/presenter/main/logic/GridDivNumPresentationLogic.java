@@ -19,6 +19,7 @@
 package oripa.gui.presenter.main.logic;
 
 import jakarta.inject.Inject;
+import oripa.application.main.PaintContextService;
 import oripa.domain.paint.PaintContext;
 import oripa.gui.view.ViewScreenUpdater;
 import oripa.gui.view.main.UIPanelView;
@@ -31,25 +32,29 @@ public class GridDivNumPresentationLogic {
     private final UIPanelView view;
     private final ViewScreenUpdater screenUpdater;
 
-    private final PaintContext paintContext;
+    private final PaintContextService paintContextService;
 
     @Inject
     public GridDivNumPresentationLogic(
             final UIPanelView view,
             final ViewScreenUpdater screenUpdater,
-            final PaintContext paintContext) {
+            final PaintContextService paintContextService) {
 
         this.view = view;
         this.screenUpdater = screenUpdater;
-        this.paintContext = paintContext;
+        this.paintContextService = paintContextService;
+    }
+
+    private PaintContext getPaintContext() {
+        return paintContextService.getPaintContext();
     }
 
     public void makeGridSizeHalf() {
-        setGridDivNumIfValid(paintContext.getGridDivNum() * 2);
+        setGridDivNumIfValid(getPaintContext().getGridDivNum() * 2);
     }
 
     public void makeGridSizeTwiceLarge() {
-        setGridDivNumIfValid(paintContext.getGridDivNum() / 2);
+        setGridDivNumIfValid(getPaintContext().getGridDivNum() / 2);
     }
 
     public void updateGridDivNum(final int gridDivNum) {
@@ -60,7 +65,7 @@ public class GridDivNumPresentationLogic {
         if (!isValidGridDivNum(gridDivNum)) {
             return;
         }
-        paintContext.setGridDivNum(gridDivNum);
+        getPaintContext().setGridDivNum(gridDivNum);
         view.setGridDivNum(gridDivNum);
 
         screenUpdater.updateScreen();
@@ -70,8 +75,8 @@ public class GridDivNumPresentationLogic {
         return gridDivNum >= 2 && gridDivNum <= 256;
     }
 
-    public void setTriangularGridMode(boolean enabled) {
-        paintContext.setTriangularGridMode(enabled);
+    public void setTriangularGridMode(final boolean enabled) {
+        getPaintContext().setTriangularGridMode(enabled);
         screenUpdater.updateScreen();
     }
 }

@@ -26,6 +26,9 @@ import org.slf4j.LoggerFactory;
 
 import jakarta.inject.Inject;
 import oripa.application.main.PaintContextService;
+import oripa.domain.creasepattern.CreasePatternFactory;
+import oripa.domain.paint.PaintContextFactory;
+import oripa.domain.projectprop.Property;
 import oripa.geom.RectangleDomain;
 import oripa.gui.presenter.main.logic.MainFramePaintMenuListenerFactory;
 import oripa.gui.presenter.main.logic.MainFramePresentationLogic;
@@ -35,6 +38,11 @@ import oripa.persistence.dao.FileType;
 import oripa.persistence.doc.Doc;
 import oripa.persistence.doc.DocFileTypes;
 import oripa.project.Project;
+import oripa.project.ProjectFactory;
+import oripa.project.ProjectHolder;
+import oripa.solution.Solution;
+import oripa.value.OriLine;
+import oripa.value.OriLine.Type;
 
 /**
  * @author OUCHI Koji
@@ -48,10 +56,12 @@ public class MainFramePresenter {
     private final MainFramePresentationLogic presentationLogic;
     private final MainDialogPresenterFactory dialogPresenterFactory;
 
-    private final Project project;
+    private final ProjectHolder projectHolder;
 
     private final PaintContextService paintContextService;
     private final MainFramePaintMenuListenerFactory paintMenuListenerFactory;
+
+    private final Solution solution;
 
     @Inject
     public MainFramePresenter(
@@ -59,7 +69,7 @@ public class MainFramePresenter {
             final MainFramePresentationLogic presentationLogic,
             final MainDialogPresenterFactory dialogPresenterFactory,
             final MainFramePaintMenuListenerFactory paintMenuListenerFactory,
-            final Project project,
+            final ProjectHolder projectHolder,
             final PaintContextService paintContextService,
             final List<GraphicMouseActionPlugin> plugins) {
 
@@ -68,7 +78,7 @@ public class MainFramePresenter {
         this.presentationLogic = presentationLogic;
         this.dialogPresenterFactory = dialogPresenterFactory;
 
-        this.project = project;
+        this.projectHolder = projectHolder;
         this.paintContextService = paintContextService;
 
         this.paintMenuListenerFactory = paintMenuListenerFactory;
@@ -81,6 +91,25 @@ public class MainFramePresenter {
 
         view.buildFileMenu();
         presentationLogic.updateTitleText();
+
+        // mock data
+        solution = new Solution("blah/solution.osl");
+
+        var projectFactory = new ProjectFactory(new PaintContextFactory());
+        var projectA = projectFactory.create(new Property(), "A.opx");
+        projectA.getPaintContext().setCreasePattern(new CreasePatternFactory().createCreasePattern(
+                List.of(new OriLine(0, 0, 100, 100, Type.MOUNTAIN))));
+        var projectB = projectFactory.create(new Property(), "B.opx");
+        projectB.getPaintContext().setCreasePattern(new CreasePatternFactory().createCreasePattern(
+                List.of(new OriLine(0, 0, 100, 100, Type.VALLEY))));
+        var projectC = projectFactory.create(new Property(), "C.opx");
+        projectC.getPaintContext().setCreasePattern(new CreasePatternFactory().createCreasePattern(
+                List.of(new OriLine(100, 0, 0, 10, Type.MOUNTAIN))));
+        solution.addProject(projectA);
+        solution.addProject(projectB);
+        solution.addProject(projectC);
+
+        view.setSolution(solution);
     }
 
     public void setViewVisible(final boolean visible) {
@@ -95,6 +124,7 @@ public class MainFramePresenter {
         addImportActionListener();
 
         view.addSaveButtonListener(() -> {
+            var project = projectHolder.get();
             project.getProjectFileType()
                     .ifPresentOrElse(
                             type -> saveFileToCurrentPath(type),
@@ -145,6 +175,13 @@ public class MainFramePresenter {
         view.addCircleCopyButtonListener(this::showCircleCopyDialog);
 
         addPaintMenuItemsListener();
+
+        view.setSolutionTreeItemDoubleClickListener(p -> {
+            logger.atDebug().log("open project from tree.");
+            projectHolder.set(p);
+        });
+        view.setSolutionTreeNodeInsertedListener((p, i) -> solution.insertProject(p, i));
+        view.setSolutionTreeNodeRemovedListener(i -> solution.removeProject(i));
 
         view.addMRUFileButtonListener(this::loadFile);
         view.addMRUFilesMenuItemUpdateListener(presentationLogic::updateMRUFilesMenuItem);
@@ -201,6 +238,7 @@ public class MainFramePresenter {
     }
 
     private void showPropertyDialog() {
+        var project = projectHolder.get();
 
         var presenter = dialogPresenterFactory.createPropertyDialogPresenter(view, project);
 
@@ -283,6 +321,7 @@ public class MainFramePresenter {
      * @param path
      */
     private void afterSaveFile(final String path) {
+        var project = projectHolder.get();
 
         if (Project.projectFileTypeMatch(path)) {
             paintContextService.clearCreasePatternChanged();

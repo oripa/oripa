@@ -19,6 +19,7 @@
 package oripa.gui.presenter.main.logic;
 
 import jakarta.inject.Inject;
+import oripa.application.main.PaintContextService;
 import oripa.domain.paint.PaintContext;
 import oripa.gui.presenter.creasepattern.MouseActionHolder;
 import oripa.gui.view.ViewScreenUpdater;
@@ -30,26 +31,30 @@ import oripa.gui.view.ViewScreenUpdater;
 public class UndoRedoPresentationLogic {
     private final ViewScreenUpdater screenUpdater;
     private final MouseActionHolder mouseActionHolder;
-    private final PaintContext paintContext;
+    private final PaintContextService paintContextService;
 
     @Inject
     public UndoRedoPresentationLogic(
             final ViewScreenUpdater screenUpdater,
             final MouseActionHolder mouseActionHolder,
-            final PaintContext paintContext) {
+            final PaintContextService paintContextService) {
 
         this.screenUpdater = screenUpdater;
         this.mouseActionHolder = mouseActionHolder;
-        this.paintContext = paintContext;
+        this.paintContextService = paintContextService;
+    }
+
+    private PaintContext getPaintContext() {
+        return paintContextService.getPaintContext();
     }
 
     public void undo() {
-        mouseActionHolder.getMouseAction().orElseThrow().undo(paintContext);
+        mouseActionHolder.getMouseAction().orElseThrow().undo(getPaintContext());
         screenUpdater.updateScreen();
     }
 
     public void redo() {
-        mouseActionHolder.getMouseAction().orElseThrow().redo(paintContext);
+        mouseActionHolder.getMouseAction().orElseThrow().redo(getPaintContext());
         screenUpdater.updateScreen();
     }
 

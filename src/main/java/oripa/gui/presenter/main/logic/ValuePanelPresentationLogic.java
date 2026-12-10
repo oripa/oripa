@@ -19,6 +19,7 @@
 package oripa.gui.presenter.main.logic;
 
 import jakarta.inject.Inject;
+import oripa.application.main.PaintContextService;
 import oripa.domain.paint.PaintContext;
 import oripa.gui.view.main.UIPanelView;
 import oripa.util.MathUtil;
@@ -30,15 +31,19 @@ import oripa.util.MathUtil;
 public class ValuePanelPresentationLogic {
 
     private final UIPanelView view;
-    private final PaintContext paintContext;
+    private final PaintContextService paintContextService;
 
     @Inject
     public ValuePanelPresentationLogic(
             final UIPanelView view,
-            final PaintContext paintContext) {
+            final PaintContextService paintContextService) {
 
         this.view = view;
-        this.paintContext = paintContext;
+        this.paintContextService = paintContextService;
+    }
+
+    private PaintContext getPaintContext() {
+        return paintContextService.getPaintContext();
     }
 
     /**
@@ -46,7 +51,7 @@ public class ValuePanelPresentationLogic {
      */
     public void updateValuePanelFractionDigits() {
         view.setValuePanelFractionDigits(
-                computeValuePanelFractionDigits(paintContext.getPointEps()),
+                computeValuePanelFractionDigits(getPaintContext().getPointEps()),
                 computeValuePanelFractionDigits(MathUtil.angleDegreeEps()));
     }
 

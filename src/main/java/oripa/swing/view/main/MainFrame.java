@@ -45,7 +45,6 @@ import org.slf4j.LoggerFactory;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import oripa.domain.projectprop.Property;
 import oripa.gui.view.ViewScreenUpdater;
 import oripa.gui.view.main.MainFrameSetting;
 import oripa.gui.view.main.MainFrameView;
@@ -59,6 +58,7 @@ import oripa.resource.ResourceHolder;
 import oripa.resource.ResourceKey;
 import oripa.resource.StringID;
 import oripa.solution.Solution;
+import oripa.swing.view.main.SolutionTree.TreeNodeData;
 import oripa.swing.view.util.Dialogs;
 import oripa.swing.view.util.ImageResourceLoader;
 import oripa.swing.view.util.KeyBinding;
@@ -102,6 +102,8 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
     private final JMenuItem menuItemProperty;
 
     private final JMenuItem menuItemImport;
+
+    private final SolutionTree<Project> solutionTree;
 
     // edit menu items
     /**
@@ -270,23 +272,13 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
         // uiPanel.getPreferredSize().height));
         uiScroll.setAlignmentX(JPanel.LEFT_ALIGNMENT);
 
-        // mock data
-        var solution = new Solution("blah/solution.osl");
-        solution.addProject(new Project(new Property(), "A.opx"));
-        solution.addProject(new Project(new Property(), "B.opx"));
-        solution.addProject(new Project(new Property(), "C.opx"));
-
-        var solutionTree = new SolutionTree();
-        solutionTree.setSolution(solution);
-        solutionTree.setPreferredSize(new Dimension(200, 900));
-
+        solutionTree = createSolutionTree();
         var treePanel = new JPanel();
-        treePanel.add(solutionTree);
 
         getContentPane().setLayout(new BorderLayout());
         getContentPane().add(uiScroll, BorderLayout.WEST);
         getContentPane().add(mainScreen, BorderLayout.CENTER);
-        getContentPane().add(treePanel, BorderLayout.EAST);
+        getContentPane().add(treePanel.add(solutionTree), BorderLayout.EAST);
         getContentPane().add(hintLabel, BorderLayout.SOUTH);
 
         ImageResourceLoader imgLoader = new ImageResourceLoader();
@@ -321,6 +313,22 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
         setJMenuBar(menuBar);
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+    }
+
+    private SolutionTree<Project> createSolutionTree() {
+        var solutionTree = new SolutionTree<Project>();
+        solutionTree.setPreferredSize(new Dimension(200, 900));
+
+        return solutionTree;
+    }
+
+    public void setSolution(final Solution solution) {
+        solutionTree.setSolution(
+                new TreeNodeData<Project>(solution.getSolutionName(), solution.getSolutionPath(), null),
+                solution.getProjects().stream()
+                        .map(p -> new TreeNodeData<Project>(p.getDataFileName().orElse(""), p.getDataFilePath(), p))
+                        .toList());
 
     }
 
@@ -584,6 +592,21 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
     @Override
     public void addWindowClosingListener(final Runnable listener) {
         windowClosingListener = listener;
+    }
+
+    @Override
+    public void setSolutionTreeItemDoubleClickListener(final Consumer<Project> listener) {
+        solutionTree.setItemDoubleClickListener(listener);
+    }
+
+    @Override
+    public void setSolutionTreeNodeInsertedListener(final BiConsumer<Project, Integer> listener) {
+        solutionTree.setNodeInsertedListener(listener);
+    }
+
+    @Override
+    public void setSolutionTreeNodeRemovedListener(final Consumer<Integer> listener) {
+        solutionTree.setNodeRemovedListener(listener);
     }
 
     @Override

@@ -36,7 +36,7 @@ import oripa.gui.view.main.MainFrameView;
 import oripa.persistence.dao.DataAccessException;
 import oripa.persistence.dao.FileType;
 import oripa.persistence.doc.Doc;
-import oripa.project.Project;
+import oripa.project.ProjectHolder;
 import oripa.util.file.FileFactory;
 
 /**
@@ -50,7 +50,7 @@ public class MainFrameFilePresentationLogic {
 
     private final MainDialogPresenterFactory dialogPresenterFactory;
     private final FileAccessPresentationLogic fileAccessPresentationLogic;
-    private final Project project;
+    private final ProjectHolder projectHolder;
 
     private final DocFileAccess dataFileAccess;
     private final FileHistory fileHistory;
@@ -61,14 +61,14 @@ public class MainFrameFilePresentationLogic {
             final MainFrameView view,
             final MainDialogPresenterFactory dialogPresenterFactory,
             final FileAccessPresentationLogic fileAccessPresentationLogic,
-            final Project project,
+            final ProjectHolder projectHolder,
             final DocFileAccess dataFileAccess,
             final FileHistory fileHistory,
             final FileFactory fileFactory) {
         this.view = view;
         this.dialogPresenterFactory = dialogPresenterFactory;
         this.fileAccessPresentationLogic = fileAccessPresentationLogic;
-        this.project = project;
+        this.projectHolder = projectHolder;
         this.dataFileAccess = dataFileAccess;
         this.fileHistory = fileHistory;
         this.fileFactory = fileFactory;
@@ -82,6 +82,7 @@ public class MainFrameFilePresentationLogic {
      * saves project without opening a dialog
      */
     public String saveFileToCurrentPath(final FileType<Doc> type) {
+        var project = projectHolder.get();
         var filePath = project.getDataFilePath();
 
         try {
@@ -96,6 +97,7 @@ public class MainFrameFilePresentationLogic {
      * save file without origami model check
      */
     public String saveFileUsingGUI(@SuppressWarnings("unchecked") final FileType<Doc>... types) {
+        var project = projectHolder.get();
         var directory = fileHistory.getLastDirectory();
         var fileName = project.getDataFileName().orElse("newFile.opx");
 

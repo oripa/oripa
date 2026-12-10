@@ -1,6 +1,10 @@
 package oripa.gui.presenter.creasepattern;
 
+import java.lang.invoke.MethodHandles;
 import java.util.Optional;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import oripa.domain.paint.ActionState;
 import oripa.domain.paint.BasicUndo;
@@ -20,6 +24,7 @@ import oripa.vecmath.Vector2d;
  *
  */
 public abstract class AbstractGraphicMouseAction implements GraphicMouseAction {
+    private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     private EditMode editMode = EditMode.INPUT;
     private boolean needSelect = false;
@@ -90,9 +95,7 @@ public abstract class AbstractGraphicMouseAction implements GraphicMouseAction {
 
     @Override
     public void doAction(final PaintContext context, final boolean differntAction) {
-
         state = state.doAction(context, differntAction);
-
     }
 
     /**
@@ -223,7 +226,6 @@ public abstract class AbstractGraphicMouseAction implements GraphicMouseAction {
 
         for (Vector2d vertex : paintContext.getPickedVertices()) {
             drawer.selectColor(lineType);
-
             drawVertex(drawer, viewContext, vertex);
         }
     }
@@ -234,6 +236,7 @@ public abstract class AbstractGraphicMouseAction implements GraphicMouseAction {
     protected void drawVertex(final ObjectGraphicDrawer drawer, final CreasePatternViewContext viewContext,
             final Vector2d vertex) {
         double scale = viewContext.getScale();
+
         drawer.selectMouseActionVertexSize(scale);
 
         drawer.drawVertex(vertex);

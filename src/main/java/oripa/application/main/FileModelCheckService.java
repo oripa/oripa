@@ -31,20 +31,26 @@ import oripa.domain.paint.PaintContext;
  */
 public class FileModelCheckService {
 
-    private final PaintContext paintContext;
+    private final PaintContextService paintContextService;
     private final TestedOrigamiModelFactory modelFactory;
 
     @Inject
     public FileModelCheckService(
-            final PaintContext paintContext,
+            final PaintContextService paintContextService,
             final TestedOrigamiModelFactory modelFactory) {
-        this.paintContext = paintContext;
+        this.paintContextService = paintContextService;
         this.modelFactory = modelFactory;
+    }
+
+    private PaintContext getPaintContext() {
+        return paintContextService.getPaintContext();
     }
 
     public boolean checkFoldability(
             final Supplier<Boolean> acceptModelError)
             throws IOException {
+        var paintContext = getPaintContext();
+
         var creasePattern = paintContext.getCreasePattern();
         double pointEps = paintContext.getPointEps();
 

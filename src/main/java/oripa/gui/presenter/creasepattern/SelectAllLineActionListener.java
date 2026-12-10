@@ -18,7 +18,7 @@
  */
 package oripa.gui.presenter.creasepattern;
 
-import oripa.domain.paint.PaintContext;
+import oripa.application.main.PaintContextService;
 import oripa.domain.paint.selectline.AllLineSelecterCommand;
 import oripa.util.Command;
 
@@ -27,13 +27,13 @@ import oripa.util.Command;
  *
  */
 public class SelectAllLineActionListener implements Runnable {
-    private final PaintContext context;
+    private final PaintContextService paintContextService;
 
     /**
      * Constructor
      */
-    public SelectAllLineActionListener(final PaintContext context) {
-        this.context = context;
+    public SelectAllLineActionListener(final PaintContextService paintContextService) {
+        this.paintContextService = paintContextService;
     }
 
     /*
@@ -44,7 +44,7 @@ public class SelectAllLineActionListener implements Runnable {
      */
     @Override
     public void run() {
-        Command command = new AllLineSelecterCommand(context);
+        Command command = new AllLineSelecterCommand(paintContextService.getPaintContext());
         command.execute();
     }
 

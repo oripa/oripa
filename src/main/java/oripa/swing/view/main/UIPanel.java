@@ -71,6 +71,7 @@ import oripa.swing.view.util.ImageResourceLoader;
 import oripa.swing.view.util.KeyBinding;
 import oripa.swing.view.util.SimpleModalWorker;
 import oripa.swing.view.util.TitledBorderFactory;
+import oripa.value.OriLine;
 
 public class UIPanel extends JPanel implements UIPanelView {
 
@@ -124,12 +125,16 @@ public class UIPanel extends JPanel implements UIPanelView {
     private final JRadioButton lineInputSuggestionButton = new JRadioButton();
 
     // lineTypePanel
+    private final ButtonGroup lineTypeGroup = new ButtonGroup();
+
     private final JPanel lineTypePanel = new JPanel();
 
     private final JRadioButton lineTypeAuxButton;
     private final JRadioButton lineTypeMountainButton;
     private final JRadioButton lineTypeValleyButton;
     private final JRadioButton lineTypeUnassignedButton;
+
+    private OriLine.Type selectedLineType;
 
     // byValuePanel for length and angle
     private final JPanel byValuePanel = new JPanel();
@@ -214,12 +219,16 @@ public class UIPanel extends JPanel implements UIPanelView {
                 resourceHolder.getString(ResourceKey.LABEL, StringID.DELETE_VERTEX_ID));
         lineTypeAuxButton = new JRadioButton(
                 resourceHolder.getString(ResourceKey.LABEL, StringID.UI.AUX_ID));
+//                OriLine.Type.AUX.toString());
         lineTypeMountainButton = new JRadioButton(
                 resourceHolder.getString(ResourceKey.LABEL, StringID.UI.MOUNTAIN_ID));
+//                OriLine.Type.MOUNTAIN.toString());
         lineTypeValleyButton = new JRadioButton(
                 resourceHolder.getString(ResourceKey.LABEL, StringID.UI.VALLEY_ID));
+//                OriLine.Type.VALLEY.toString());
         lineTypeUnassignedButton = new JRadioButton(
                 resourceHolder.getString(ResourceKey.LABEL, StringID.UI.UNASSIGNED_ID));
+//                OriLine.Type.UNASSIGNED.toString());
         buttonLength = new JButton(
                 resourceHolder.getString(ResourceKey.LABEL, StringID.UI.MEASURE_ID));
         buttonAngle = new JButton(
@@ -425,7 +434,6 @@ public class UIPanel extends JPanel implements UIPanelView {
      */
     private void buildLineInputPanel() {
         // extra panel just for line types
-        ButtonGroup lineTypeGroup = new ButtonGroup();
         lineTypeGroup.add(lineTypeMountainButton);
         lineTypeGroup.add(lineTypeValleyButton);
         lineTypeGroup.add(lineTypeUnassignedButton);
@@ -1117,23 +1125,41 @@ public class UIPanel extends JPanel implements UIPanelView {
     }
 
     @Override
+    public OriLine.Type getSelectedLineType() {
+        return selectedLineType;
+    }
+
+    @Override
     public void addLineTypeMountainButtonListener(final Runnable listener) {
-        lineTypeMountainButton.addActionListener(e -> listener.run());
+        lineTypeMountainButton.addActionListener(e -> {
+            listener.run();
+            selectedLineType = OriLine.Type.MOUNTAIN;
+        });
     }
 
     @Override
     public void addLineTypeValleyButtonListener(final Runnable listener) {
-        lineTypeValleyButton.addActionListener(e -> listener.run());
+        lineTypeValleyButton.addActionListener(e -> {
+            listener.run();
+            selectedLineType = OriLine.Type.VALLEY;
+        });
     }
 
     @Override
     public void addLineTypeUnassignedButtonListener(final Runnable listener) {
-        lineTypeUnassignedButton.addActionListener(e -> listener.run());
+        lineTypeUnassignedButton.addActionListener(e -> {
+            listener.run();
+            selectedLineType = OriLine.Type.UNASSIGNED;
+        });
     }
 
     @Override
     public void addLineTypeAuxButtonListener(final Runnable listener) {
-        lineTypeAuxButton.addActionListener(e -> listener.run());
+        lineTypeAuxButton.addActionListener(e -> {
+            listener.run();
+            selectedLineType = OriLine.Type.AUX;
+
+        });
     }
 
     @Override

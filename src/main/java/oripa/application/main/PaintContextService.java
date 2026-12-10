@@ -22,10 +22,12 @@ import java.util.Collection;
 import java.util.List;
 
 import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import oripa.domain.creasepattern.CreasePattern;
 import oripa.domain.creasepattern.CreasePatternFactory;
 import oripa.domain.cutmodel.CutModelOutlinesHolder;
 import oripa.domain.paint.PaintContext;
+import oripa.domain.paint.PaintContextFactory;
 import oripa.resource.Constants;
 import oripa.value.OriLine;
 
@@ -35,15 +37,16 @@ import oripa.value.OriLine;
  * @author OUCHI Koji
  *
  */
+@Singleton
 public class PaintContextService {
-    private final PaintContext paintContext;
+    private PaintContext paintContext;
     private final CutModelOutlinesHolder cutModelOutlinesHolder;
 
     @Inject
     public PaintContextService(
-            final PaintContext paintContext,
+            final PaintContextFactory paintContextFactory,
             final CutModelOutlinesHolder cutModelOutlinesHolder) {
-        this.paintContext = paintContext;
+        paintContext = paintContextFactory.createContext();
         this.cutModelOutlinesHolder = cutModelOutlinesHolder;
     }
 
@@ -63,6 +66,7 @@ public class PaintContextService {
         paintContext.clear(true);
         paintContext.creasePatternUndo().clear();
         cutModelOutlinesHolder.setOutlines(List.of());
+        paintContext.updateGrids();
     }
 
     public void setToImportedLines(final Collection<OriLine> lines) {
@@ -70,6 +74,15 @@ public class PaintContextService {
 
         lines.forEach(l -> l.setSelected(true));
         paintContext.SetImportedLines(lines);
+    }
+
+    public void setPaintContext(final PaintContext paintContext) {
+        this.paintContext = paintContext;
+        initializeContext();
+    }
+
+    public PaintContext getPaintContext() {
+        return paintContext;
     }
 
     public void clearLines() {
@@ -80,7 +93,6 @@ public class PaintContextService {
     public void clearAll() {
         setCreasePatternToPaintContext(
                 new CreasePatternFactory().createSquareCreasePattern(Constants.DEFAULT_PAPER_SIZE));
-        paintContext.updateGrids();
     }
 
     public boolean linesSelected() {

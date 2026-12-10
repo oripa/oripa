@@ -1,10 +1,16 @@
 package oripa.gui.presenter.creasepattern;
 
+import java.lang.invoke.MethodHandles;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import oripa.domain.paint.PaintContext;
 import oripa.domain.paint.segment.SelectingFirstVertexForSegment;
 import oripa.gui.view.creasepattern.ObjectGraphicDrawer;
 
 public class TwoPointSegmentAction extends AbstractGraphicMouseAction {
+    private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     public TwoPointSegmentAction() {
         setActionState(new SelectingFirstVertexForSegment());

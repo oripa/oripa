@@ -23,6 +23,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import oripa.gui.view.View;
+import oripa.value.OriLine;
 
 /**
  * @author OUCHI Koji
@@ -123,6 +124,8 @@ public interface UIPanelView extends View {
     void addLineInputSuggestionButtonListener(Runnable listener, KeyProcessing keyProcessing);
 
     void addAngleStepComboListener(Consumer<String> listener);
+
+    OriLine.Type getSelectedLineType();
 
     void addLineTypeMountainButtonListener(Runnable listener);
 

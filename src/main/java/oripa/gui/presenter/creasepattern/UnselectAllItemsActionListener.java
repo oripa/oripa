@@ -18,8 +18,8 @@
  */
 package oripa.gui.presenter.creasepattern;
 
+import oripa.application.main.PaintContextService;
 import oripa.appstate.StatePopper;
-import oripa.domain.paint.PaintContext;
 import oripa.domain.paint.unselect.AllItemUnselecterCommand;
 import oripa.util.Command;
 
@@ -29,7 +29,7 @@ import oripa.util.Command;
  */
 public class UnselectAllItemsActionListener implements Runnable {
     private final MouseActionHolder actionHolder;
-    private final PaintContext context;
+    private final PaintContextService paintContextService;
     private final StatePopper<EditMode> statePopper;
     private final ScreenUpdater screenUpdater;
 
@@ -38,18 +38,19 @@ public class UnselectAllItemsActionListener implements Runnable {
      */
     public UnselectAllItemsActionListener(
             final MouseActionHolder actionHolder,
-            final PaintContext aContext,
+            final PaintContextService paintContextService,
             final StatePopper<EditMode> statePopper,
             final ScreenUpdater updater) {
         this.actionHolder = actionHolder;
-        context = aContext;
+        this.paintContextService = paintContextService;
         this.statePopper = statePopper;
         screenUpdater = updater;
     }
 
     @Override
     public void run() {
-        Command command = new AllItemUnselecterCommand(context);
+        var paintContext = paintContextService.getPaintContext();
+        Command command = new AllItemUnselecterCommand(paintContext);
 
         command.execute();
 
@@ -59,8 +60,9 @@ public class UnselectAllItemsActionListener implements Runnable {
     }
 
     private void unselectAll(final GraphicMouseAction currentAction) {
-        currentAction.destroy(context);
-        currentAction.recover(context);
+        var paintContext = paintContextService.getPaintContext();
+        currentAction.destroy(paintContext);
+        currentAction.recover(paintContext);
 
         if (currentAction.getEditMode() == EditMode.COPY ||
                 currentAction.getEditMode() == EditMode.CUT) {
