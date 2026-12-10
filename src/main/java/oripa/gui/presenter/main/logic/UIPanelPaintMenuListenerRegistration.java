@@ -172,10 +172,11 @@ public class UIPanelPaintMenuListenerRegistration {
         var suggestionState = bindingFactory.createState(StringID.SUGGESTION_ID);
         view.addLineInputSuggestionButtonListener(suggestionState::performActions, keyProcessing);
 
-        view.addLineTypeMountainButtonListener(() -> paintContext.setLineTypeOfNewLines(OriLine.Type.MOUNTAIN));
-        view.addLineTypeValleyButtonListener(() -> paintContext.setLineTypeOfNewLines(OriLine.Type.VALLEY));
-        view.addLineTypeUnassignedButtonListener(() -> paintContext.setLineTypeOfNewLines(OriLine.Type.UNASSIGNED));
-        view.addLineTypeAuxButtonListener(() -> paintContext.setLineTypeOfNewLines(OriLine.Type.AUX));
+        view.addLineTypeMountainButtonListener(() -> getPaintContext().setLineTypeOfNewLines(OriLine.Type.MOUNTAIN));
+        view.addLineTypeValleyButtonListener(() -> getPaintContext().setLineTypeOfNewLines(OriLine.Type.VALLEY));
+        view.addLineTypeUnassignedButtonListener(
+                () -> getPaintContext().setLineTypeOfNewLines(OriLine.Type.UNASSIGNED));
+        view.addLineTypeAuxButtonListener(() -> getPaintContext().setLineTypeOfNewLines(OriLine.Type.AUX));
 
         byValueContext.addPropertyChangeListener(ByValueContext.ANGLE,
                 e -> view.setByValueAngle((double) e.getNewValue()));

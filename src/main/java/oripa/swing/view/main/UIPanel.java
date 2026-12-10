@@ -1158,7 +1158,6 @@ public class UIPanel extends JPanel implements UIPanelView {
         lineTypeAuxButton.addActionListener(e -> {
             listener.run();
             selectedLineType = OriLine.Type.AUX;
-
         });
     }
 
