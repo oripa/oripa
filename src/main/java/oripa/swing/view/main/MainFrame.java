@@ -267,7 +267,7 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
         }
         logger.info("end constructing UI panel.");
 
-        JScrollPane uiScroll = new JScrollPane(uiPanel, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
+        var uiScroll = new JScrollPane(uiPanel, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
                 JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         uiScroll.setPreferredSize(new Dimension(255, 900));// setPreferredSize(new
                                                            // Dimension(uiPanel.getPreferredSize().width
@@ -275,13 +275,17 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
         // uiPanel.getPreferredSize().height));
         uiScroll.setAlignmentX(JPanel.LEFT_ALIGNMENT);
 
-        solutionTree = createSolutionTree();
-        var treePanel = new JPanel();
+        solutionTree = new SolutionTree<Project>();
+
+        var treeScroll = new JScrollPane(solutionTree, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        treeScroll.setAlignmentX(JPanel.LEFT_ALIGNMENT);
+        treeScroll.setPreferredSize(new Dimension(200, 900));
 
         getContentPane().setLayout(new BorderLayout());
         getContentPane().add(uiScroll, BorderLayout.WEST);
         getContentPane().add(mainScreen, BorderLayout.CENTER);
-        getContentPane().add(treePanel.add(solutionTree), BorderLayout.EAST);
+        getContentPane().add(treeScroll, BorderLayout.EAST);
         getContentPane().add(hintLabel, BorderLayout.SOUTH);
 
         ImageResourceLoader imgLoader = new ImageResourceLoader();
@@ -317,13 +321,6 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-    }
-
-    private SolutionTree<Project> createSolutionTree() {
-        var solutionTree = new SolutionTree<Project>();
-        solutionTree.setPreferredSize(new Dimension(200, 900));
-
-        return solutionTree;
     }
 
     @Override
