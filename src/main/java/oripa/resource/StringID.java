@@ -86,6 +86,9 @@ public class StringID {
         public static final String NOW_FOLDING_TITLE_ID = "Info_NowFoldingTitle";
         public static final String NOW_FOLDING_ID = "Info_NowFolding";
 
+        public static final String NOW_OPENING_TITLE_ID = "Info_NowOpeningTitle";
+        public static final String NOW_OPENING_ID = "Info_NowOpening";
+
         public static final String NOW_COMPUITNG_TITLE_ID = "Info_NowComputingTitle";
         public static final String NOW_COMPUITNG_ID = "Info_NowComputing";
 

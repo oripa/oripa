@@ -62,6 +62,8 @@ import oripa.swing.view.main.SolutionTree.TreeNodeData;
 import oripa.swing.view.util.Dialogs;
 import oripa.swing.view.util.ImageResourceLoader;
 import oripa.swing.view.util.KeyBinding;
+import oripa.swing.view.util.SimpleModalDialog;
+import oripa.swing.view.util.SimpleModalWorker;
 
 @Singleton
 public class MainFrame extends JFrame implements MainFrameView, ComponentListener, WindowListener {
@@ -471,7 +473,18 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
 
     @Override
     public void addOpenDirectoryButtonListener(final Runnable listener) {
-        menuItemOpenDirectory.addActionListener(e -> listener.run());
+        menuItemOpenDirectory.addActionListener(e -> {
+            var resource = resourceHolder.getResource(ResourceKey.INFO);
+            var worker = new SimpleModalWorker(
+                    new SimpleModalDialog(
+                            this,
+                            resource.getString(StringID.Information.NOW_OPENING_TITLE_ID),
+                            resource.getString(StringID.Information.NOW_OPENING_ID)),
+                    listener, ex -> {
+                        logger.atError().log("Failed opening directory. {}", ex);
+                    });
+            worker.executeModal();
+        });
     }
 
     @Override
