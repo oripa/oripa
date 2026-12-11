@@ -88,6 +88,7 @@ public class PainterScreenPresenter {
 
                 updateCameraCenter();
                 screenUpdater.updateScreen();
+                clearPaperDomainOfModel();
             }
         });
 
