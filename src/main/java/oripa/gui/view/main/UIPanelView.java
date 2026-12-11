@@ -125,6 +125,8 @@ public interface UIPanelView extends View {
 
     void addAngleStepComboListener(Consumer<String> listener);
 
+    String getAngleStep();
+
     OriLine.Type getSelectedLineType();
 
     void addLineTypeMountainButtonListener(Runnable listener);

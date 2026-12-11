@@ -64,7 +64,7 @@ public class PaintContextService {
 
     private void initializeContext() {
         paintContext.clear(true);
-        paintContext.creasePatternUndo().clear();
+//        paintContext.creasePatternUndo().clear();
         cutModelOutlinesHolder.setOutlines(List.of());
         paintContext.updateGrids();
     }

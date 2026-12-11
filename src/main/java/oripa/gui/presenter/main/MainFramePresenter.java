@@ -153,7 +153,9 @@ public class MainFramePresenter {
         view.setSolutionTreeItemDoubleClickListener(p -> {
             logger.atDebug().log("open project from tree.");
             projectHolder.set(p);
-
+            presentationLogic.updateMenu();
+            presentationLogic.updateTitleText();
+            presentationLogic.updateValuePanelFractionDigits();
         });
         view.setSolutionTreeNodeInsertedListener((p, i) -> solution.insertProject(p, i));
         view.setSolutionTreeNodeRemovedListener(i -> solution.removeProject(i));

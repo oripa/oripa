@@ -104,11 +104,13 @@ public class UIPanelPresenter {
 
         projectHolder.addListener(e -> {
             if (e.getNewValue() instanceof Project project) {
-                logger.atDebug().log("Set line type for new one.");
+                logger.atTrace().log("Set line type for new one.");
                 var paintContext = project.getPaintContext();
                 var type = view.getSelectedLineType();
-                logger.atDebug().addKeyValue("type", type).log();
+                logger.atTrace().addKeyValue("type", type).log();
+
                 paintContext.setLineTypeOfNewLines(type);
+                paintContext.setAngleStep(AngleStep.fromString(view.getAngleStep()).orElseThrow());
             }
         });
     }

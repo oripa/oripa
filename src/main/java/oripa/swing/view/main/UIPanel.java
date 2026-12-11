@@ -1125,6 +1125,11 @@ public class UIPanel extends JPanel implements UIPanelView {
     }
 
     @Override
+    public String getAngleStep() {
+        return (String) angleStepCombo.getSelectedItem();
+    }
+
+    @Override
     public OriLine.Type getSelectedLineType() {
         return selectedLineType;
     }

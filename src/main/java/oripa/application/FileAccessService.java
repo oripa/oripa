@@ -111,7 +111,7 @@ public class FileAccessService<Data> {
     public List<String> loadPathsFromDirectory(final String directoryPath) throws IOException {
         var directory = fileFactory.create(directoryPath);
         if (!directory.isDirectory()) {
-            throw new IllegalArgumentException("The path is not for directory.");
+            throw new IllegalArgumentException("The path is not of directory.");
         }
 
         var filePaths = Stream.of(directory.getCanonicalFile().listFiles())
