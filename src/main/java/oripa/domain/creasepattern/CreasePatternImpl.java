@@ -125,7 +125,7 @@ class CreasePatternImpl implements CreasePattern {
 
             if (!getPaperDomain().contains(e)) {
                 clip = OriLineClip.createWithMargin(this);
-                logger.info("recreate clip");
+                logger.atTrace().log("recreate clip");
             }
 
             clip.add(e);
