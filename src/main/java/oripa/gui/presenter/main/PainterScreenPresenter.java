@@ -85,6 +85,8 @@ public class PainterScreenPresenter {
                 logger.atDebug().log("set paintContext to service.");
                 var paintContext = p.getPaintContext();
                 paintContextService.setPaintContext(paintContext);
+
+                updateCameraCenter();
                 screenUpdater.updateScreen();
             }
         });

@@ -18,13 +18,19 @@
  */
 package oripa.application;
 
+import java.io.File;
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import oripa.persistence.dao.DataAccessException;
 import oripa.persistence.dao.FileDAO;
 import oripa.persistence.dao.FileType;
+import oripa.util.file.FileFactory;
 
 /**
  * @author OUCHI Koji
@@ -33,10 +39,12 @@ import oripa.persistence.dao.FileType;
 public class FileAccessService<Data> {
 
     private final FileDAO<Data> fileDAO;
+    private final FileFactory fileFactory;
 
     // @Inject
-    public FileAccessService(final FileDAO<Data> dao) {
+    public FileAccessService(final FileDAO<Data> dao, final FileFactory fileFactory) {
         this.fileDAO = dao;
+        this.fileFactory = fileFactory;
     }
 
     public FileSelectionService<Data> getFileSelectionService() {
@@ -98,6 +106,31 @@ public class FileAccessService<Data> {
         }
 
         return fileDAO.load(filePath);
+    }
 
+    public List<String> loadPathsFromDirectory(final String directoryPath) throws IOException {
+        var directory = fileFactory.create(directoryPath);
+        if (!directory.isDirectory()) {
+            throw new IllegalArgumentException("The path is not for directory.");
+        }
+
+        var filePaths = Stream.of(directory.getCanonicalFile().listFiles())
+                .map(File::getAbsolutePath)
+                .filter(this::canLoad)
+                .sorted()
+                .toList();
+
+        return filePaths;
+    }
+
+    public Map<String, Data> loadAllFromDirectory(final String directoryPath) throws IOException {
+        var paths = loadPathsFromDirectory(directoryPath);
+
+        var map = new HashMap<String, Data>();
+        for (var path : paths) {
+            map.put(path, loadFile(path).orElseThrow());
+        }
+
+        return map;
     }
 }

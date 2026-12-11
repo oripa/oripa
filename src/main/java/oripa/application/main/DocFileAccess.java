@@ -24,11 +24,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import oripa.application.FileAccessService;
-import oripa.domain.paint.PaintContext;
 import oripa.persistence.dao.FileDAO;
 import oripa.persistence.doc.Doc;
 import oripa.persistence.doc.DocFileTypes;
 import oripa.persistence.doc.exporter.CreasePatternFOLDConfig;
+import oripa.util.file.FileFactory;
 
 /**
  * @author OUCHI Koji
@@ -37,12 +37,13 @@ import oripa.persistence.doc.exporter.CreasePatternFOLDConfig;
 public class DocFileAccess extends FileAccessService<Doc> {
     private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-    private final PaintContext paintContext;
+    private final PaintContextService paintContextService;
 
     // @Inject
-    public DocFileAccess(final FileDAO<Doc> dao, final PaintContext paintContext) {
-        super(dao);
-        this.paintContext = paintContext;
+    public DocFileAccess(final FileDAO<Doc> dao, final FileFactory fileFactory,
+            final PaintContextService paintContextService) {
+        super(dao, fileFactory);
+        this.paintContextService = paintContextService;
     }
 
     public void setupFOLDConfigForSaving() {
@@ -54,7 +55,7 @@ public class DocFileAccess extends FileAccessService<Doc> {
         logger.atDebug().log("createFOLDConfig().");
 
         var config = new CreasePatternFOLDConfig();
-        config.setEps(paintContext.getPointEps());
+        config.setEps(paintContextService.getPaintContext().getPointEps());
 
         return config;
     }

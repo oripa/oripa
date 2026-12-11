@@ -86,6 +86,7 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
     private final JMenuItem menuItemNew;
     private final JMenuItem menuItemClear;
     private final JMenuItem menuItemOpen;
+    private final JMenuItem menuItemOpenDirectory;
 
     private final JMenuItem menuItemSave;
     private final JMenuItem menuItemSaveAs;
@@ -177,6 +178,8 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
                 resourceHolder.getString(ResourceKey.LABEL, StringID.Main.CLEAR_ID));
         menuItemOpen = new JMenuItem(
                 resourceHolder.getString(ResourceKey.LABEL, StringID.Main.OPEN_ID));
+        menuItemOpenDirectory = new JMenuItem(
+                resourceHolder.getString(ResourceKey.LABEL, StringID.Main.OPEN_DIRECTORY_ID));
 
         menuItemSave = new JMenuItem(
                 resourceHolder.getString(ResourceKey.LABEL, StringID.Main.SAVE_ID));
@@ -323,6 +326,7 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
         return solutionTree;
     }
 
+    @Override
     public void setSolution(final Solution solution) {
         solutionTree.setSolution(
                 new TreeNodeData<Project>(solution.getSolutionName(), solution.getSolutionPath(), null),
@@ -363,6 +367,7 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
         menuFile.add(menuItemNew);
         menuFile.add(menuItemClear);
         menuFile.add(menuItemOpen);
+        menuFile.add(menuItemOpenDirectory);
         menuFile.add(menuItemImport);
         menuFile.add(menuItemSave);
         menuFile.add(menuItemSaveAs);
@@ -465,6 +470,11 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
     @Override
     public void addOpenButtonListener(final Runnable listener) {
         menuItemOpen.addActionListener(e -> listener.run());
+    }
+
+    @Override
+    public void addOpenDirectoryButtonListener(final Runnable listener) {
+        menuItemOpenDirectory.addActionListener(e -> listener.run());
     }
 
     @Override

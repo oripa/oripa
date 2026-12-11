@@ -26,9 +26,6 @@ import org.slf4j.LoggerFactory;
 
 import jakarta.inject.Inject;
 import oripa.application.main.PaintContextService;
-import oripa.domain.creasepattern.CreasePatternFactory;
-import oripa.domain.paint.PaintContextFactory;
-import oripa.domain.projectprop.Property;
 import oripa.geom.RectangleDomain;
 import oripa.gui.presenter.main.logic.MainFramePaintMenuListenerFactory;
 import oripa.gui.presenter.main.logic.MainFramePresentationLogic;
@@ -38,11 +35,8 @@ import oripa.persistence.dao.FileType;
 import oripa.persistence.doc.Doc;
 import oripa.persistence.doc.DocFileTypes;
 import oripa.project.Project;
-import oripa.project.ProjectFactory;
 import oripa.project.ProjectHolder;
 import oripa.solution.Solution;
-import oripa.value.OriLine;
-import oripa.value.OriLine.Type;
 
 /**
  * @author OUCHI Koji
@@ -61,7 +55,7 @@ public class MainFramePresenter {
     private final PaintContextService paintContextService;
     private final MainFramePaintMenuListenerFactory paintMenuListenerFactory;
 
-    private final Solution solution;
+    private Solution solution;
 
     @Inject
     public MainFramePresenter(
@@ -91,25 +85,6 @@ public class MainFramePresenter {
 
         view.buildFileMenu();
         presentationLogic.updateTitleText();
-
-        // mock data
-        solution = new Solution("blah/solution.osl");
-
-        var projectFactory = new ProjectFactory(new PaintContextFactory());
-        var projectA = projectFactory.create(new Property(), "A.opx");
-        projectA.getPaintContext().setCreasePattern(new CreasePatternFactory().createCreasePattern(
-                List.of(new OriLine(0, 0, 100, 100, Type.MOUNTAIN))));
-        var projectB = projectFactory.create(new Property(), "B.opx");
-        projectB.getPaintContext().setCreasePattern(new CreasePatternFactory().createCreasePattern(
-                List.of(new OriLine(0, 0, 100, 100, Type.VALLEY))));
-        var projectC = projectFactory.create(new Property(), "C.opx");
-        projectC.getPaintContext().setCreasePattern(new CreasePatternFactory().createCreasePattern(
-                List.of(new OriLine(100, 0, 0, 10, Type.MOUNTAIN))));
-        solution.addProject(projectA);
-        solution.addProject(projectB);
-        solution.addProject(projectC);
-
-        view.setSolution(solution);
     }
 
     public void setViewVisible(final boolean visible) {
@@ -117,9 +92,8 @@ public class MainFramePresenter {
     }
 
     private void addListeners() {
-        view.addOpenButtonListener(() -> {
-            loadFileUsingGUI();
-        });
+        view.addOpenButtonListener(this::loadFileUsingGUI);
+        view.addOpenDirectoryButtonListener(this::loadDirectoryUsingGUI);
 
         addImportActionListener();
 
@@ -179,6 +153,7 @@ public class MainFramePresenter {
         view.setSolutionTreeItemDoubleClickListener(p -> {
             logger.atDebug().log("open project from tree.");
             projectHolder.set(p);
+
         });
         view.setSolutionTreeNodeInsertedListener((p, i) -> solution.insertProject(p, i));
         view.setSolutionTreeNodeRemovedListener(i -> solution.removeProject(i));
@@ -364,6 +339,15 @@ public class MainFramePresenter {
         } catch (Exception e) {
             view.showLoadFailureErrorMessage(e);
         }
+    }
+
+    private void loadDirectoryUsingGUI() {
+        try {
+            presentationLogic.loadDirectoryUsingGUI();
+        } catch (Exception e) {
+            view.showLoadFailureErrorMessage(e);
+        }
+
     }
 
     /**

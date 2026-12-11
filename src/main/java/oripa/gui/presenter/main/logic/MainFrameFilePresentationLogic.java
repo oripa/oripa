@@ -200,4 +200,17 @@ public class MainFrameFilePresentationLogic {
 
     }
 
+    public void loadDirectoryUsingGUI() {
+        var selection = dialogPresenterFactory.createDocFileSelectionPresenter(
+                view,
+                dataFileAccess.getFileSelectionService())
+                .loadDirectoryUsingGUI(fileHistory.getLastPath());
+
+        if (selection.action() == UserAction.CANCELED) {
+            return;
+        }
+
+        fileAccessPresentationLogic.loadDirectory(selection.path());
+    }
+
 }

@@ -28,6 +28,7 @@ import oripa.application.main.PaintContextService;
 import oripa.domain.fold.halfedge.OrigamiModel;
 import oripa.persistence.dao.FileDAO;
 import oripa.persistence.doc.Doc;
+import oripa.util.file.FileFactory;
 
 /**
  * @author OUCHI Koji
@@ -35,14 +36,16 @@ import oripa.persistence.doc.Doc;
  */
 public class FileAccessServiceGUIModule extends AbstractModule {
     @Provides
-    FileAccessService<OrigamiModel> createOrigamiModelService(final FileDAO<OrigamiModel> dao) {
-        return new FileAccessService<OrigamiModel>(dao);
+    FileAccessService<OrigamiModel> createOrigamiModelService(final FileDAO<OrigamiModel> dao,
+            final FileFactory fileFactory) {
+        return new FileAccessService<OrigamiModel>(dao, fileFactory);
     }
 
     @Provides
     @Singleton
-    DocFileAccess createDocFileAccess(final FileDAO<Doc> dao, final PaintContextService paintContextService) {
-        return new DocFileAccess(dao, paintContextService.getPaintContext());
+    DocFileAccess createDocFileAccess(
+            final FileDAO<Doc> dao, final FileFactory fileFactory, final PaintContextService paintContextService) {
+        return new DocFileAccess(dao, fileFactory, paintContextService);
     }
 
 }

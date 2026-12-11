@@ -43,6 +43,8 @@ public interface MainFrameView extends FrameView {
 
     void addOpenButtonListener(Runnable listener);
 
+    void addOpenDirectoryButtonListener(Runnable listener);
+
     void addImportButtonListener(Runnable listener);
 
     void addSaveButtonListener(Runnable listener);

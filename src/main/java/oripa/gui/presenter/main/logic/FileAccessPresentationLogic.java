@@ -18,7 +18,9 @@
  */
 package oripa.gui.presenter.main.logic;
 
+import java.io.IOException;
 import java.lang.invoke.MethodHandles;
+import java.util.Comparator;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,8 +36,10 @@ import oripa.gui.view.util.ColorUtil;
 import oripa.persistence.dao.DataAccessException;
 import oripa.persistence.dao.FileType;
 import oripa.persistence.doc.Doc;
+import oripa.project.Project;
 import oripa.project.ProjectFactory;
 import oripa.project.ProjectHolder;
+import oripa.solution.Solution;
 
 /**
  * @author OUCHI Koji
@@ -160,4 +164,35 @@ public class FileAccessPresentationLogic {
 
     }
 
+    public String loadDirectory(final String directoryPath) {
+        try {
+
+            var pathToDoc = dataFileAccess.loadAllFromDirectory(directoryPath);
+
+            var projects = pathToDoc.entrySet().stream()
+                    .map(entry -> {
+                        var path = entry.getKey();
+                        var doc = entry.getValue();
+                        var project = projectFactory.create(doc.getProperty(), path);
+                        var context = project.getPaintContext();
+                        context.setCreasePattern(doc.getCreasePattern());
+
+                        return project;
+                    })
+                    .sorted(Comparator.comparing(Project::getDataFilePath))
+                    .toList();
+
+            var solution = new Solution(directoryPath);
+            projects.stream().forEach(solution::addProject);
+
+            view.setSolution(solution);
+
+            return directoryPath;
+        } catch (IOException | DataAccessException | IllegalArgumentException e) {
+            logger.error("failed to load", e);
+            view.showLoadFailureErrorMessage(e);
+            return projectHolder.get().getDataFilePath();
+        }
+
+    }
 }

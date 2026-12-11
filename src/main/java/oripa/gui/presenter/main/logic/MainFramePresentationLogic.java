@@ -226,6 +226,10 @@ public class MainFramePresentationLogic {
         mainFrameFilePresentationLogic.loadFileUsingGUI();
     }
 
+    public void loadDirectoryUsingGUI() {
+        mainFrameFilePresentationLogic.loadDirectoryUsingGUI();
+    }
+
     /**
      * This method tries to read data from the path.
      *

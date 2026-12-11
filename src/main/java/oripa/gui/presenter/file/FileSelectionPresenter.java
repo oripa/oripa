@@ -116,6 +116,21 @@ public class FileSelectionPresenter<Data> {
         return FileSelectionResult.createSelectedForLoad(loadedPath);
     }
 
+    public FileSelectionResult<Data> loadDirectoryUsingGUI(final String lastFilePath) {
+        var chooser = chooserFactory.createForLoadingDirectory(lastFilePath);
+
+        if (!chooser.showDialog(parent)) {
+            return FileSelectionResult.createCanceled();
+        }
+
+        var file = chooser.getSelectedFile();
+
+        var loadedPath = file.getPath();
+
+        return FileSelectionResult.createSelectedForLoad(loadedPath);
+
+    }
+
     private List<FileFilterProperty> toFileFilterProperties(final List<FileSelectionSupport<Data>> supports) {
         return supports.stream()
                 .map(support -> new FileFilterProperty(

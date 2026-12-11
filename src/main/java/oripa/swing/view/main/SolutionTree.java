@@ -59,7 +59,37 @@ public class SolutionTree<T> extends JTree implements TreeModelListener {
     private Consumer<Integer> nodeRemovedListener;
     private BiConsumer<T, Integer> nodeInsertedListener;
 
-    public static record TreeNodeData<T>(String name, String filePath, T item) {
+    public static class TreeNodeData<T> {
+        private String name;
+        private String filePath;
+        private final T item;
+
+        public TreeNodeData(final String name, final String filePath, final T item) {
+            this.name = name;
+            this.filePath = filePath;
+            this.item = item;
+        }
+
+        public String name() {
+            return name;
+        }
+
+        public void setName(final String name) {
+            this.name = name;
+        }
+
+        public String filePath() {
+            return filePath;
+        }
+
+        public void setFilePath(final String filePath) {
+            this.filePath = filePath;
+        }
+
+        public T item() {
+            return item;
+        }
+
         @Override
         public final String toString() {
             return name;
@@ -159,6 +189,7 @@ public class SolutionTree<T> extends JTree implements TreeModelListener {
 
         private DefaultMutableTreeNode copy(final DefaultMutableTreeNode node, final HashSet<TreeNode> doneItems,
                 final JTree tree) {
+            // bug fixed
             DefaultMutableTreeNode copy = new DefaultMutableTreeNode(node.getUserObject());
             doneItems.add(node);
             for (int i = 0; i < node.getChildCount(); i++) {
@@ -255,6 +286,10 @@ public class SolutionTree<T> extends JTree implements TreeModelListener {
 
     public SolutionTree() {
         super();
+
+        // clear model.
+        setModel(null);
+
         setDragEnabled(true);
         setDropMode(DropMode.INSERT);
 
@@ -304,20 +339,20 @@ public class SolutionTree<T> extends JTree implements TreeModelListener {
         }
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     public void treeNodesInserted(final TreeModelEvent e) {
         var parentNode = (DefaultMutableTreeNode) (e.getTreePath().getLastPathComponent());
 
         if (parentNode.isRoot()) {
-            logger.atDebug().log("parent is root.");
+            logger.atTrace().log("parent is root.");
 
             for (int index : e.getChildIndices()) {
-                logger.atDebug().log("child index:{}", index);
+                logger.atTrace().log("child index:{}", index);
                 var node = (DefaultMutableTreeNode) (parentNode.getChildAt(index));
 
                 if (node.getUserObject() instanceof TreeNodeData data) {
-                    logger.atDebug().log("insert:{}", data);
+                    logger.atTrace().log("insert:{}", data);
+                    @SuppressWarnings("unchecked")
                     var item = (T) data.item();
                     nodeInsertedListener.accept(item, index);
                 }
@@ -331,8 +366,7 @@ public class SolutionTree<T> extends JTree implements TreeModelListener {
     }
 
     public void setSolution(final TreeNodeData<T> root, final List<TreeNodeData<T>> items) {
-        var solutionNode = new DefaultMutableTreeNode(
-                new TreeNodeData<T>(root.name(), root.filePath(), root.item()));
+        var solutionNode = new DefaultMutableTreeNode(root);
 
         for (var item : items) {
             solutionNode.add(new DefaultMutableTreeNode(item));

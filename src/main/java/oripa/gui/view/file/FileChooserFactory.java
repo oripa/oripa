@@ -31,4 +31,6 @@ public interface FileChooserFactory {
 
     public LoadingFileChooserView createForLoading(String path,
             final Collection<FileFilterProperty> filterProperties);
+
+    public LoadingDirectoryChooserView createForLoadingDirectory(String path);
 }

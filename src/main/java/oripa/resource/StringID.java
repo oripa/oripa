@@ -15,6 +15,7 @@ public class StringID {
         public static final String NEW_ID = "New";
         public static final String CLEAR_ID = "Clear";
         public static final String OPEN_ID = "Open";
+        public static final String OPEN_DIRECTORY_ID = "Open Directory";
         public static final String SAVE_ID = "Save";
         public static final String SAVE_AS_ID = "SaveAs";
         public static final String SAVE_AS_IMAGE_ID = "SaveAsImage";

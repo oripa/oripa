@@ -23,6 +23,7 @@ import java.util.Collection;
 import jakarta.inject.Inject;
 import oripa.gui.view.file.FileChooserFactory;
 import oripa.gui.view.file.FileFilterProperty;
+import oripa.gui.view.file.LoadingDirectoryChooserView;
 import oripa.gui.view.file.LoadingFileChooserView;
 import oripa.gui.view.file.SavingFileChooserView;
 import oripa.resource.ResourceHolder;
@@ -50,6 +51,11 @@ public class FileChooserSwingFactory implements FileChooserFactory {
     public LoadingFileChooserView createForLoading(final String path,
             final Collection<FileFilterProperty> filterProperties) {
         return new LoadingFileChooser(path, filterProperties, resourceHolder);
+    }
+
+    @Override
+    public LoadingDirectoryChooserView createForLoadingDirectory(final String path) {
+        return new LoadingDirectoryChooser(path, resourceHolder);
     }
 
 }
