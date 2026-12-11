@@ -20,10 +20,10 @@ package oripa.application;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -126,10 +126,11 @@ public class FileAccessService<Data> {
     public Map<String, Data> loadAllFromDirectory(final String directoryPath) throws IOException {
         var paths = loadPathsFromDirectory(directoryPath);
 
-        var map = new HashMap<String, Data>();
-        for (var path : paths) {
+        var map = new ConcurrentHashMap<String, Data>();
+
+        paths.parallelStream().forEach(path -> {
             map.put(path, loadFile(path).orElseThrow());
-        }
+        });
 
         return map;
     }
