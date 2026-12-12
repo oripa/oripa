@@ -364,6 +364,10 @@ public class MainFramePresenter {
 
     private void loadDirectoryUsingGUI(final Supplier<Boolean> cancel) {
         try {
+            if (solution != null) {
+                saveChangedSolution();
+            }
+
             presentationLogic.loadDirectoryUsingGUI(cancel).ifPresent(solution -> {
                 this.solution = solution;
                 view.setSolution(solution);
@@ -396,20 +400,23 @@ public class MainFramePresenter {
         presentationLogic.saveProject(project);
     }
 
+    private void saveChangedSolution() {
+        logger.atDebug().log("solution exists.");
+        var projectsToSave = solution.getProjects().stream()
+                .filter(Project::isProjectFile)
+                .filter(project -> project.getPaintContext().creasePatternChangeExists())
+                .toList();
+        logger.atDebug().addKeyValue("projects to save", projectsToSave).log();
+
+        if (!projectsToSave.isEmpty() && view.showSaveFilesOnCloseDialog()) {
+            projectsToSave.parallelStream().forEach(this::saveProject);
+        }
+
+    }
+
     private void windowClosing() {
         if (solution != null) {
-
-            logger.atDebug().log("solution exists.");
-            var projectsToSave = solution.getProjects().stream()
-                    .filter(Project::isProjectFile)
-                    .filter(project -> project.getPaintContext().creasePatternChangeExists())
-                    .toList();
-            logger.atDebug().addKeyValue("projects to save", projectsToSave).log();
-
-            if (!projectsToSave.isEmpty() && view.showSaveFilesOnCloseDialog()) {
-                projectsToSave.parallelStream().forEach(this::saveProject);
-            }
-
+            saveChangedSolution();
         }
 
         var isCurrentProjectInSolution = solution != null && CollectionUtil.indexWhere(solution.getProjects(),
