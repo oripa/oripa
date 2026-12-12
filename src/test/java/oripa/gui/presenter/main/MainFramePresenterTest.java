@@ -429,6 +429,7 @@ class MainFramePresenterTest {
                     listenerCaptor.getValue().run();
 
                     verify(presentationLogic).saveProject(projectToSave);
+                    verify(presentationLogic, never()).saveProject(projectToIgnore);
                     verify(presentationLogic).saveIniFile();
 
                 }
