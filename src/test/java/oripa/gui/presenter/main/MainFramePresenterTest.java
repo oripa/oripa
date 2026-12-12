@@ -537,7 +537,7 @@ class MainFramePresenterTest {
                             verify(presentationLogic).saveFileToCurrentPath(fileType);
 
                             // verify after save
-                            verifyAfterSave(true, 0, path, parentPath);
+                            verifyAfterSave(true, path);
                         }
                     }
 
@@ -550,7 +550,6 @@ class MainFramePresenterTest {
                     try (var projectStatic = mockStatic(Project.class)) {
 
                         String path = "parent/path";
-                        String parentPath = "parent/";
 
                         Project project = mock();
                         when(projectHolder.get()).thenReturn(project);
@@ -572,7 +571,7 @@ class MainFramePresenterTest {
                         verify(presentationLogic).saveFileUsingGUI();
 
                         // verify after save
-                        verifyAfterSave(false, -1, path, parentPath);
+                        verifyAfterSave(false, path);
                     }
 
                 }
@@ -629,7 +628,7 @@ class MainFramePresenterTest {
                             verify(presentationLogic).saveFileUsingGUI();
 
                             // verify after save
-                            verifyAfterSave(true, -1, path, parentPath);
+                            verifyAfterSave(true, path);
                         }
                     }
                 }
@@ -641,9 +640,7 @@ class MainFramePresenterTest {
 
             void verifyAfterSave(
                     final boolean projectFileTypeMatch,
-                    final int projectIndex,
-                    final String path,
-                    final String parentPath) {
+                    final String path) {
                 if (projectFileTypeMatch) {
                     verify(projectHolder, atLeastOnce()).set(any());
                 }
