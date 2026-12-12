@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -108,7 +109,8 @@ public class FileAccessService<Data> {
         return fileDAO.load(filePath);
     }
 
-    public List<String> loadPathsFromDirectory(final String directoryPath) throws IOException {
+    public List<String> loadPathsFromDirectory(final String directoryPath, final Predicate<String> filter)
+            throws IOException {
         var directory = fileFactory.create(directoryPath);
         if (!directory.isDirectory()) {
             throw new IllegalArgumentException("The path is not of directory.");
@@ -116,16 +118,17 @@ public class FileAccessService<Data> {
 
         var filePaths = Stream.of(directory.getCanonicalFile().listFiles())
                 .map(File::getAbsolutePath)
-                .filter(this::canLoad)
+                .filter(filter)
                 .sorted()
                 .toList();
 
         return filePaths;
     }
 
-    public Map<String, Data> loadAllFromDirectory(final String directoryPath, final Supplier<Boolean> cancel)
+    public Map<String, Data> loadFilesFromDirectory(final String directoryPath, final Predicate<String> filter,
+            final Supplier<Boolean> cancel)
             throws IOException {
-        var paths = loadPathsFromDirectory(directoryPath);
+        var paths = loadPathsFromDirectory(directoryPath, filter);
 
         var map = new ConcurrentHashMap<String, Data>();
 
@@ -141,4 +144,5 @@ public class FileAccessService<Data> {
 
         return map;
     }
+
 }

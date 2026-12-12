@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -36,6 +37,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import oripa.application.main.PaintContextService;
+import oripa.domain.paint.PaintContext;
 import oripa.gui.bind.state.BindingObjectFactoryFacade;
 import oripa.gui.presenter.main.logic.MainFramePaintMenuListenerFactory;
 import oripa.gui.presenter.main.logic.MainFramePresentationLogic;
@@ -47,6 +49,7 @@ import oripa.persistence.doc.DocFileTypes;
 import oripa.project.Project;
 import oripa.project.ProjectHolder;
 import oripa.resource.ResourceKey;
+import oripa.solution.Solution;
 
 /**
  * @author OUCHI Koji
@@ -385,6 +388,47 @@ class MainFramePresenterTest {
                     listenerCaptor.getValue().run();
 
                     verify(presentationLogic).saveFileUsingGUI();
+                    verify(presentationLogic).saveIniFile();
+
+                }
+
+                @Captor
+                ArgumentCaptor<Consumer<Supplier<Boolean>>> openDirectoryCaptor;
+
+                @Test
+                void saveProjectsAndSaveIniWhenCPChanged() {
+
+                    Solution solution = mock();
+
+                    Project projectToSave = mock();
+                    Project projectToIgnore = mock();
+
+                    when(projectToSave.isProjectFile()).thenReturn(true);
+                    PaintContext paintContextToSave = mock();
+                    when(projectToSave.getPaintContext()).thenReturn(paintContextToSave);
+                    when(paintContextToSave.creasePatternChangeExists()).thenReturn(true);
+
+                    when(projectToIgnore.isProjectFile()).thenReturn(true);
+                    PaintContext paintContextToIgnore = mock();
+                    when(projectToIgnore.getPaintContext()).thenReturn(paintContextToIgnore);
+                    when(paintContextToIgnore.creasePatternChangeExists()).thenReturn(false);
+
+                    when(solution.getProjects()).thenReturn(List.of(projectToSave, projectToIgnore));
+
+                    when(view.showSaveFilesOnCloseDialog()).thenReturn(true);
+
+                    // load solution
+                    when(presentationLogic.loadDirectoryUsingGUI(any())).thenReturn(Optional.of(solution));
+
+                    construct();
+
+                    verify(view).addOpenDirectoryButtonListener(openDirectoryCaptor.capture());
+                    openDirectoryCaptor.getValue().accept(() -> false);
+
+                    verify(view).addWindowClosingListener(listenerCaptor.capture());
+                    listenerCaptor.getValue().run();
+
+                    verify(presentationLogic).saveProject(projectToSave);
                     verify(presentationLogic).saveIniFile();
 
                 }

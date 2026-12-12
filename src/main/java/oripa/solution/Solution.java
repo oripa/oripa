@@ -69,6 +69,10 @@ public class Solution {
         return Collections.unmodifiableList(projects);
     }
 
+    public int countProjects() {
+        return projects.size();
+    }
+
     public String getSolutionPath() {
         return solutionPath;
     }

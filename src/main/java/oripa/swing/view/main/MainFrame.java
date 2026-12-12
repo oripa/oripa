@@ -674,6 +674,11 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
     }
 
     @Override
+    public boolean showSaveFilesOnCloseDialog() {
+        return dialogService.showSaveFilesOnCloseDialog(this) == JOptionPane.YES_OPTION;
+    }
+
+    @Override
     public void showLoadFailureErrorMessage(final Exception e) {
         Dialogs.showErrorDialog(this, resourceHolder.getString(
                 ResourceKey.ERROR, StringID.Error.LOAD_FAILED_ID), e);

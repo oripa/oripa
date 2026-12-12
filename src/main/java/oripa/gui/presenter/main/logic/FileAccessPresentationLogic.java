@@ -21,6 +21,7 @@ package oripa.gui.presenter.main.logic;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.Comparator;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 import org.slf4j.Logger;
@@ -116,6 +117,34 @@ public class FileAccessPresentationLogic {
     }
 
     /**
+     * Saves file. Shows dialog when error.
+     *
+     * @param path
+     * @param type
+     * @return
+     * @throws DataAccessException
+     * @throws IllegalArgumentException
+     */
+    public String saveProject(final Project project, final FileType<Doc> type)
+            throws DataAccessException, IllegalArgumentException {
+        var paintContext = project.getPaintContext();
+        var path = project.getDataFilePath();
+
+        try {
+            var doc = Doc.forSaving(paintContext.getCreasePattern(), project.getProperty());
+            dataFileAccess.saveFile(doc, path, type);
+
+        } catch (DataAccessException | IllegalArgumentException e) {
+            logger.error("Failed to save", e);
+            view.showSaveFailureErrorMessage(e);
+            throw e;
+        }
+
+        return path;
+
+    }
+
+    /**
      * This method tries to read data from the path.
      *
      * @param filePath
@@ -167,10 +196,11 @@ public class FileAccessPresentationLogic {
 
     }
 
-    public String loadDirectory(final String directoryPath, final Supplier<Boolean> cancel) {
+    public Optional<Solution> loadDirectory(final String directoryPath, final Supplier<Boolean> cancel) {
         try {
 
-            var pathToDoc = dataFileAccess.loadAllFromDirectory(directoryPath, cancel);
+            var pathToDoc = dataFileAccess.loadFilesFromDirectory(
+                    directoryPath, Project::projectFileTypeMatch, cancel);
 
             var projects = pathToDoc.entrySet().stream()
                     .map(entry -> {
@@ -190,11 +220,11 @@ public class FileAccessPresentationLogic {
 
             view.setSolution(solution);
 
-            return directoryPath;
+            return Optional.of(solution);
         } catch (IOException | DataAccessException | IllegalArgumentException e) {
             logger.error("failed to load", e);
             view.showLoadFailureErrorMessage(e);
-            return projectHolder.get().getDataFilePath();
+            return Optional.empty();
         }
 
     }

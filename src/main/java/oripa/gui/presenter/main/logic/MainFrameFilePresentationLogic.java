@@ -22,6 +22,8 @@ import java.io.File;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 import org.slf4j.Logger;
@@ -37,7 +39,9 @@ import oripa.gui.view.main.MainFrameView;
 import oripa.persistence.dao.DataAccessException;
 import oripa.persistence.dao.FileType;
 import oripa.persistence.doc.Doc;
+import oripa.project.Project;
 import oripa.project.ProjectHolder;
+import oripa.solution.Solution;
 import oripa.util.file.FileFactory;
 
 /**
@@ -90,6 +94,23 @@ public class MainFrameFilePresentationLogic {
             return fileAccessPresentationLogic.saveFile(filePath, type);
         } catch (DataAccessException | IllegalArgumentException e) {
             return filePath;
+        }
+
+    }
+
+    /**
+     * saves project without opening a dialog
+     */
+    public String saveProject(final Project project) {
+
+        try {
+            return fileAccessPresentationLogic.saveProject(project, project.getProjectFileType().orElseThrow());
+        } catch (DataAccessException | IllegalArgumentException e) {
+            var filePath = project.getDataFilePath();
+            return filePath;
+        } catch (NoSuchElementException e) {
+            logger.atDebug().log("empty object {}", e);
+            return null;
         }
 
     }
@@ -201,17 +222,17 @@ public class MainFrameFilePresentationLogic {
 
     }
 
-    public void loadDirectoryUsingGUI(final Supplier<Boolean> cancel) {
+    public Optional<Solution> loadDirectoryUsingGUI(final Supplier<Boolean> cancel) {
         var selection = dialogPresenterFactory.createDocFileSelectionPresenter(
                 view,
                 dataFileAccess.getFileSelectionService())
                 .loadDirectoryUsingGUI(fileHistory.getLastPath());
 
         if (selection.action() == UserAction.CANCELED) {
-            return;
+            return Optional.empty();
         }
 
-        fileAccessPresentationLogic.loadDirectory(selection.path(), cancel);
+        return fileAccessPresentationLogic.loadDirectory(selection.path(), cancel);
     }
 
 }

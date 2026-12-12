@@ -345,7 +345,10 @@ public class MainFramePresenter {
 
     private void loadDirectoryUsingGUI(final Supplier<Boolean> cancel) {
         try {
-            presentationLogic.loadDirectoryUsingGUI(cancel);
+            presentationLogic.loadDirectoryUsingGUI(cancel).ifPresent(solution -> {
+                this.solution = solution;
+                view.setSolution(solution);
+            });
         } catch (Exception e) {
             view.showLoadFailureErrorMessage(e);
         }
@@ -370,9 +373,22 @@ public class MainFramePresenter {
         presentationLogic.setPaperDomainOfModel(domain);
     }
 
-    private void windowClosing() {
+    private void saveProject(final Project project) {
+        presentationLogic.saveProject(project);
+    }
 
-        if (paintContextService.creasePatternChangeExists()) {
+    private void windowClosing() {
+        if (solution != null) {
+            var projectsToSave = solution.getProjects().stream()
+                    .filter(Project::isProjectFile)
+                    .filter(project -> project.getPaintContext().creasePatternChangeExists())
+                    .toList();
+
+            if (!projectsToSave.isEmpty() && view.showSaveFilesOnCloseDialog()) {
+                projectsToSave.parallelStream().forEach(this::saveProject);
+            }
+
+        } else if (paintContextService.creasePatternChangeExists()) {
             // confirm saving edited opx
             if (view.showSaveOnCloseDialog()) {
 

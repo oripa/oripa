@@ -21,6 +21,7 @@ package oripa.gui.presenter.main.logic;
 import java.awt.Color;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 import org.slf4j.Logger;
@@ -36,10 +37,12 @@ import oripa.gui.view.main.MainFrameView;
 import oripa.gui.view.util.ColorUtil;
 import oripa.persistence.dao.FileType;
 import oripa.persistence.doc.Doc;
+import oripa.project.Project;
 import oripa.project.ProjectHolder;
 import oripa.resource.ResourceHolder;
 import oripa.resource.ResourceKey;
 import oripa.resource.StringID;
+import oripa.solution.Solution;
 
 /**
  * @author OUCHI Koji
@@ -212,6 +215,10 @@ public class MainFramePresentationLogic {
         return mainFrameFilePresentationLogic.saveFileUsingGUI(types);
     }
 
+    public String saveProject(final Project project) {
+        return mainFrameFilePresentationLogic.saveProject(project);
+    }
+
     /**
      * Open Save File As Dialogue for specific file types {@code type}. Runs a
      * model check before saving.
@@ -227,8 +234,8 @@ public class MainFramePresentationLogic {
         mainFrameFilePresentationLogic.loadFileUsingGUI();
     }
 
-    public void loadDirectoryUsingGUI(final Supplier<Boolean> cancel) {
-        mainFrameFilePresentationLogic.loadDirectoryUsingGUI(cancel);
+    public Optional<Solution> loadDirectoryUsingGUI(final Supplier<Boolean> cancel) {
+        return mainFrameFilePresentationLogic.loadDirectoryUsingGUI(cancel);
     }
 
     /**

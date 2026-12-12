@@ -151,6 +151,12 @@ public interface MainFrameView extends FrameView {
      */
     boolean showSaveOnCloseDialog();
 
+    /**
+     *
+     * @return true if yes button is selected.
+     */
+    boolean showSaveFilesOnCloseDialog();
+
     void showLoadFailureErrorMessage(Exception e);
 
     void showSaveFailureErrorMessage(Exception e);

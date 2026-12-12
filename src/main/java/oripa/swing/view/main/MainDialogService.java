@@ -116,6 +116,15 @@ public class MainDialogService {
                 JOptionPane.WARNING_MESSAGE);
     }
 
+    public int showSaveFilesOnCloseDialog(final Component ownerView) {
+        return JOptionPane.showConfirmDialog(
+                ownerView,
+                resources.getString(ResourceKey.WARNING, StringID.Warning.SAVE_FILES_ON_CLOSE_MESSAGE_ID),
+                resources.getString(ResourceKey.WARNING, StringID.Warning.SAVE_FILES_ON_CLOSE_TITLE_ID),
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+    }
+
     public int showSaveOnCloseDialog(final Component ownerView) {
         return JOptionPane.showConfirmDialog(
                 ownerView,
