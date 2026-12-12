@@ -20,6 +20,7 @@ package oripa.gui.presenter.main;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -343,9 +344,9 @@ public class MainFramePresenter {
         }
     }
 
-    private void loadDirectoryUsingGUI() {
+    private void loadDirectoryUsingGUI(final Supplier<Boolean> cancel) {
         try {
-            presentationLogic.loadDirectoryUsingGUI();
+            presentationLogic.loadDirectoryUsingGUI(cancel);
         } catch (Exception e) {
             view.showLoadFailureErrorMessage(e);
         }

@@ -29,6 +29,7 @@ import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
 import javax.swing.JFrame;
@@ -472,7 +473,7 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
     }
 
     @Override
-    public void addOpenDirectoryButtonListener(final Runnable listener) {
+    public void addOpenDirectoryButtonListener(final Consumer<Supplier<Boolean>> listener) {
         menuItemOpenDirectory.addActionListener(e -> {
             var resource = resourceHolder.getResource(ResourceKey.INFO);
             var worker = new SimpleModalWorker(

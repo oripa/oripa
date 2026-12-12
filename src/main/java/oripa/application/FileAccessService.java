@@ -123,12 +123,19 @@ public class FileAccessService<Data> {
         return filePaths;
     }
 
-    public Map<String, Data> loadAllFromDirectory(final String directoryPath) throws IOException {
+    public Map<String, Data> loadAllFromDirectory(final String directoryPath, final Supplier<Boolean> cancel)
+            throws IOException {
         var paths = loadPathsFromDirectory(directoryPath);
 
         var map = new ConcurrentHashMap<String, Data>();
 
         paths.parallelStream().forEach(path -> {
+            if (cancel.get()) {
+                if (!map.isEmpty()) {
+                    map.clear();
+                }
+                return;
+            }
             map.put(path, loadFile(path).orElseThrow());
         });
 

@@ -22,6 +22,7 @@ import java.io.File;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -200,7 +201,7 @@ public class MainFrameFilePresentationLogic {
 
     }
 
-    public void loadDirectoryUsingGUI() {
+    public void loadDirectoryUsingGUI(final Supplier<Boolean> cancel) {
         var selection = dialogPresenterFactory.createDocFileSelectionPresenter(
                 view,
                 dataFileAccess.getFileSelectionService())
@@ -210,7 +211,7 @@ public class MainFrameFilePresentationLogic {
             return;
         }
 
-        fileAccessPresentationLogic.loadDirectory(selection.path());
+        fileAccessPresentationLogic.loadDirectory(selection.path(), cancel);
     }
 
 }

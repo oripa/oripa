@@ -21,6 +21,7 @@ package oripa.gui.presenter.main.logic;
 import java.awt.Color;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -226,8 +227,8 @@ public class MainFramePresentationLogic {
         mainFrameFilePresentationLogic.loadFileUsingGUI();
     }
 
-    public void loadDirectoryUsingGUI() {
-        mainFrameFilePresentationLogic.loadDirectoryUsingGUI();
+    public void loadDirectoryUsingGUI(final Supplier<Boolean> cancel) {
+        mainFrameFilePresentationLogic.loadDirectoryUsingGUI(cancel);
     }
 
     /**

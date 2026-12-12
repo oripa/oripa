@@ -21,6 +21,7 @@ package oripa.gui.presenter.main.logic;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.Comparator;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -164,10 +165,10 @@ public class FileAccessPresentationLogic {
 
     }
 
-    public String loadDirectory(final String directoryPath) {
+    public String loadDirectory(final String directoryPath, final Supplier<Boolean> cancel) {
         try {
 
-            var pathToDoc = dataFileAccess.loadAllFromDirectory(directoryPath);
+            var pathToDoc = dataFileAccess.loadAllFromDirectory(directoryPath, cancel);
 
             var projects = pathToDoc.entrySet().stream()
                     .map(entry -> {

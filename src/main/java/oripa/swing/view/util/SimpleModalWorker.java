@@ -18,7 +18,10 @@
  */
 package oripa.swing.view.util;
 
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import javax.swing.SwingWorker;
 
@@ -28,14 +31,21 @@ import javax.swing.SwingWorker;
  */
 public class SimpleModalWorker extends SwingWorker<Void, Void> {
     private final SimpleModalDialog dialog;
-    private final Runnable action;
+    private final Consumer<Supplier<Boolean>> action;
     private final Consumer<Exception> errorHandler;
 
-    public SimpleModalWorker(final SimpleModalDialog dialog, final Runnable action,
+    public SimpleModalWorker(final SimpleModalDialog dialog, final Consumer<Supplier<Boolean>> action,
             final Consumer<Exception> errorHandler) {
         this.dialog = dialog;
         this.action = action;
         this.errorHandler = errorHandler;
+
+        dialog.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(final WindowEvent e) {
+                cancel(true);
+            }
+        });
 
         addPropertyChangeListener(e -> {
             if ("state".equals(e.getPropertyName())
@@ -49,18 +59,13 @@ public class SimpleModalWorker extends SwingWorker<Void, Void> {
 
     @Override
     protected Void doInBackground() throws Exception {
-        action.run();
-        return null;
-    }
-
-    @Override
-    protected void done() {
         try {
-            get();
+            action.accept(this::isCancelled);
         } catch (Exception e) {
             errorHandler.accept(e);
             cancel(true);
         }
+        return null;
     }
 
     public void executeModal() {

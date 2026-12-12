@@ -1426,7 +1426,8 @@ public class UIPanel extends JPanel implements UIPanelView {
         // modal dialog while folding
         var dialogWhileFolding = new DialogWhileFolding(frame, resourceHolder);
 
-        var worker = new SimpleModalWorker(dialogWhileFolding, () -> modelComputationListener.run(),
+        var worker = new SimpleModalWorker(dialogWhileFolding,
+                (cancel) -> modelComputationListener.run(),
                 (e) -> {
                     logger.error("error when folding", e);
                     showErrorMessage(e);

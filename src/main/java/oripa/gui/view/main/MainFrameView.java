@@ -21,6 +21,7 @@ package oripa.gui.view.main;
 import java.awt.Color;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import oripa.gui.view.FrameView;
 import oripa.project.Project;
@@ -43,7 +44,7 @@ public interface MainFrameView extends FrameView {
 
     void addOpenButtonListener(Runnable listener);
 
-    void addOpenDirectoryButtonListener(Runnable listener);
+    void addOpenDirectoryButtonListener(Consumer<Supplier<Boolean>> listener);
 
     void addImportButtonListener(Runnable listener);
 
