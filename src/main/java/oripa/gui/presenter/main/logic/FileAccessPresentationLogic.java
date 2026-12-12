@@ -148,6 +148,8 @@ public class FileAccessPresentationLogic {
 
                         screenPresenter.updateCameraCenter();
                         screenPresenter.clearPaperDomainOfModel();
+
+                        screenPresenter.resetActionState();
                         return filePath;
                     }).orElse(null);
         } catch (DataAccessException | IllegalArgumentException e) {

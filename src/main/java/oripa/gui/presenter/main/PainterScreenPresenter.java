@@ -256,4 +256,11 @@ public class PainterScreenPresenter {
         return paintContextService.getPaintContext();
     }
 
+    public void resetActionState() {
+        mouseActionHolder.getMouseAction().ifPresent(action -> {
+            var paintContext = getPaintContext();
+            action.destroy(paintContext);
+            action.recover(paintContext);
+        });
+    }
 }

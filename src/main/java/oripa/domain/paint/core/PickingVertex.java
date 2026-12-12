@@ -29,14 +29,14 @@ public abstract class PickingVertex extends AbstractActionState {
     @Override
     protected boolean onAct(final PaintContext context, final boolean freeSelection) {
         var pickedOpt = context.getCandidateVertexToPick();
-        logger.atDebug()
+        logger.atTrace()
                 .addKeyValue("working context", context)
                 .addKeyValue("picked", pickedOpt.orElse(new Vector2d(999, 999)))
                 .log();
 
         pickedOpt.ifPresent(context::pushVertex);
 
-        logger.atDebug()
+        logger.atTrace()
                 .addKeyValue("working context (after)", context)
                 .log();
 

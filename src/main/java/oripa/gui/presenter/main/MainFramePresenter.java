@@ -154,9 +154,8 @@ public class MainFramePresenter {
         view.setSolutionTreeItemDoubleClickListener(p -> {
             logger.atDebug().log("open project from tree.");
             projectHolder.set(p);
-            presentationLogic.updateMenu();
-            presentationLogic.updateTitleText();
-            presentationLogic.updateValuePanelFractionDigits();
+
+            afterLoadFile();
         });
         view.setSolutionTreeNodeInsertedListener((p, i) -> solution.insertProject(p, i));
         view.setSolutionTreeNodeRemovedListener(i -> solution.removeProject(i));
@@ -363,6 +362,8 @@ public class MainFramePresenter {
         presentationLogic.updateMenu();
         presentationLogic.updateTitleText();
         presentationLogic.updateValuePanelFractionDigits();
+
+        presentationLogic.resetMouseActionState();
     }
 
     public void setPaperDomainOfModel(final RectangleDomain domain) {

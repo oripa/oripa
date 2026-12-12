@@ -254,4 +254,7 @@ public class MainFramePresentationLogic {
         property.putBackColorCode(ColorUtil.convertColorToCode(back));
     }
 
+    public void resetMouseActionState() {
+        screenPresenter.resetActionState();
+    }
 }

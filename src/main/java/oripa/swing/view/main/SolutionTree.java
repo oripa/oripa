@@ -46,6 +46,8 @@ import javax.swing.tree.TreePath;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import oripa.swing.view.util.KeyBinding;
+
 /**
  * @author OUCHI Koji
  *
@@ -319,6 +321,13 @@ public class SolutionTree<T> extends JTree implements TreeModelListener {
                 }
             }
         });
+    }
+
+    public void removeConflictingKeyBindings(final KeyBinding keyBinding) {
+        var usedStrokes = keyBinding.getUsedStrokes();
+        for (var stroke : usedStrokes) {
+            getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).remove(stroke);
+        }
     }
 
     @Override

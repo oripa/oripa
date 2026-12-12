@@ -324,6 +324,7 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
+        solutionTree.removeConflictingKeyBindings(keyBinding);
     }
 
     @Override

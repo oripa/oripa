@@ -22,6 +22,9 @@ public class CopyAndPasteActionWrapper extends CopyAndPasteAction {
     @Override
     protected void recoverImpl(final PaintContext context) {
         super.recoverImpl(context);
+        if (context.countSelectedLines() == 0) {
+            statePopper.run();
+        }
     }
 
     @Override
