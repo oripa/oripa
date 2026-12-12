@@ -325,9 +325,7 @@ public class MainFramePresenter {
     private void afterSaveFile(final String path) {
 
         if (Project.projectFileTypeMatch(path)) {
-            logger.atDebug().log("type matched.");
             if (fileFactory.create(path).getParent().equals(solution.getSolutionPath())) {
-                logger.atDebug().log("directory includes the file.");
                 var index = CollectionUtil.indexWhere(solution.getProjects(),
                         p -> p.getDataFilePath().equals(path));
                 if (index != -1) {
