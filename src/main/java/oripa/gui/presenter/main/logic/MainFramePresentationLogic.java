@@ -252,6 +252,10 @@ public class MainFramePresentationLogic {
         return mainFrameFilePresentationLogic.loadProject(path);
     }
 
+    public Optional<Solution> loadDirectory(final String directoryPath, final Supplier<Boolean> cancel) {
+        return mainFrameFilePresentationLogic.loadDirectory(directoryPath, cancel);
+    }
+
     public void importFileUsingGUI(final Runnable importStateAction) {
         mainFrameFilePresentationLogic.importFileUsingGUI();
         importStateAction.run();

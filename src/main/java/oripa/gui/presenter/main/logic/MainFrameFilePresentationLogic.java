@@ -239,4 +239,7 @@ public class MainFrameFilePresentationLogic {
         return fileAccessPresentationLogic.loadDirectory(selection.path(), cancel);
     }
 
+    public Optional<Solution> loadDirectory(final String directoryPath, final Supplier<Boolean> cancel) {
+        return fileAccessPresentationLogic.loadDirectory(directoryPath, cancel);
+    }
 }

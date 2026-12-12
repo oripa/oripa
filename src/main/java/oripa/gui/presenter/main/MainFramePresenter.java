@@ -39,6 +39,7 @@ import oripa.project.Project;
 import oripa.project.ProjectHolder;
 import oripa.solution.Solution;
 import oripa.util.collection.CollectionUtil;
+import oripa.util.file.FileFactory;
 
 /**
  * @author OUCHI Koji
@@ -59,6 +60,8 @@ public class MainFramePresenter {
 
     private Solution solution;
 
+    private final FileFactory fileFactory;
+
     @Inject
     public MainFramePresenter(
             final MainFrameView view,
@@ -67,6 +70,7 @@ public class MainFramePresenter {
             final MainFramePaintMenuListenerFactory paintMenuListenerFactory,
             final ProjectHolder projectHolder,
             final PaintContextService paintContextService,
+            final FileFactory fileFactory,
             final List<GraphicMouseActionPlugin> plugins) {
 
         this.view = view;
@@ -78,6 +82,8 @@ public class MainFramePresenter {
         this.paintContextService = paintContextService;
 
         this.paintMenuListenerFactory = paintMenuListenerFactory;
+
+        this.fileFactory = fileFactory;
 
         presentationLogic.loadIniFile();
 
@@ -157,7 +163,7 @@ public class MainFramePresenter {
 
             if (!nodeData.item().isLoaded()) {
                 logger.atDebug().log("lazy load.");
-                var project = presentationLogic.loadProject(nodeData.filePath()).orElseThrow();
+                var project = loadProject(nodeData.filePath());
                 project.setLoaded(true);
 
                 var index = CollectionUtil.indexWhere(solution.getProjects(),
@@ -317,11 +323,34 @@ public class MainFramePresenter {
      * @param path
      */
     private void afterSaveFile(final String path) {
-        var project = projectHolder.get();
 
         if (Project.projectFileTypeMatch(path)) {
-            paintContextService.clearCreasePatternChanged();
-            project.setDataFilePath(path);
+            logger.atDebug().log("type matched.");
+            if (fileFactory.create(path).getParent().equals(solution.getSolutionPath())) {
+                logger.atDebug().log("directory includes the file.");
+                var index = CollectionUtil.indexWhere(solution.getProjects(),
+                        p -> p.getDataFilePath().equals(path));
+                if (index != -1) {
+                    logger.atTrace().log("get existing project");
+
+                    var existing = solution.getProjects().get(index);
+                    existing.setLoaded(true);
+                    existing.getPaintContext().clearCreasePatternChanged();
+                    existing.getPaintContext().creasePatternUndo();
+                    projectHolder.set(existing);
+                } else {
+
+                    logger.atTrace().log("add project to tree");
+                    // refresh by reloading
+                    var project = loadProject(path);
+
+                    solution.addProject(project);
+                    project.setLoaded(true);
+                    projectHolder.set(project);
+
+                    view.setSolution(solution);
+                }
+            }
         }
 
         presentationLogic.updateMenu();
@@ -371,11 +400,21 @@ public class MainFramePresenter {
             presentationLogic.loadDirectoryUsingGUI(cancel).ifPresent(solution -> {
                 this.solution = solution;
                 view.setSolution(solution);
+                // startPollingSolution();
             });
         } catch (Exception e) {
             view.showLoadFailureErrorMessage(e);
         }
 
+    }
+
+    private Project loadProject(final String path) {
+        try {
+            return presentationLogic.loadProject(path).orElseThrow();
+        } catch (Exception e) {
+            view.showLoadFailureErrorMessage(e);
+            return null;
+        }
     }
 
     /**
@@ -415,6 +454,8 @@ public class MainFramePresenter {
     }
 
     private void windowClosing() {
+        // stopPollingSolution();
+
         if (solution != null) {
             saveChangedSolution();
         }

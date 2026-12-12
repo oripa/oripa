@@ -113,7 +113,7 @@ public class FileAccessService<Data> {
             throws IOException {
         var directory = fileFactory.create(directoryPath);
         if (!directory.isDirectory()) {
-            throw new IllegalArgumentException("The path is not of directory.");
+            throw new IllegalArgumentException("The path is not of directory." + directoryPath);
         }
 
         var filePaths = Stream.of(directory.getCanonicalFile().listFiles())

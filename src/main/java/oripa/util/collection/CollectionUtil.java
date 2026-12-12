@@ -25,6 +25,7 @@ import java.util.NavigableMap;
 import java.util.NavigableSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
@@ -145,4 +146,24 @@ public class CollectionUtil {
                 .findFirst()
                 .orElse(-1);
     }
+
+    public static <T, R> int indexWhere(final List<T> list, final T target,
+            final Function<? super T, ? super R> propertyGetter) {
+        return IntStream.range(0, list.size())
+                .filter(i -> propertyGetter.apply(list.get(i)).equals(propertyGetter.apply(target)))
+                .findFirst()
+                .orElse(-1);
+    }
+
+    public static <T, R> boolean containsWhere(final List<T> list, final Predicate<? super T> predicate) {
+        return list.stream()
+                .anyMatch(predicate);
+    }
+
+    public static <T, R> boolean containsWhere(final List<T> list, final T target,
+            final Function<? super T, ? super R> propertyGetter) {
+        return list.stream()
+                .anyMatch((v) -> propertyGetter.apply(v).equals(propertyGetter.apply(target)));
+    }
+
 }
