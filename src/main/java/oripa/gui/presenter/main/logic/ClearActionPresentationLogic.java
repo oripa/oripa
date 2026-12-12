@@ -20,10 +20,12 @@ package oripa.gui.presenter.main.logic;
 
 import jakarta.inject.Inject;
 import oripa.application.main.PaintContextService;
+import oripa.domain.projectprop.Property;
 import oripa.gui.presenter.main.PainterScreenPresenter;
 import oripa.gui.view.main.MainFrameView;
 import oripa.gui.view.main.PainterScreenSetting;
 import oripa.gui.view.util.ChildFrameManager;
+import oripa.project.ProjectFactory;
 import oripa.project.ProjectHolder;
 
 /**
@@ -40,6 +42,7 @@ public class ClearActionPresentationLogic {
     private final ChildFrameManager childFrameManager;
 
     private final ProjectHolder projectHolder;
+    private final ProjectFactory projectFactory;
 
     private final PaintContextService paintContextService;
 
@@ -50,19 +53,22 @@ public class ClearActionPresentationLogic {
             final PainterScreenSetting screenSetting,
             final ChildFrameManager childFrameManager,
             final ProjectHolder projectHolder,
+            final ProjectFactory projectFactory,
             final PaintContextService paintContextService) {
         this.view = view;
         this.screenPresenter = screenPresenter;
         this.screenSetting = screenSetting;
         this.childFrameManager = childFrameManager;
         this.projectHolder = projectHolder;
+        this.projectFactory = projectFactory;
         this.paintContextService = paintContextService;
     }
 
     public void clearAll() {
-        paintContextService.clearAll();
+        var project = projectFactory.create(new Property(), "");
 
-        projectHolder.get().clear();
+        project.clear();
+        projectHolder.set(project);
         clearViews();
     }
 

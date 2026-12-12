@@ -397,8 +397,7 @@ public class MainFramePresenter {
     }
 
     private void windowClosing() {
-        if (solution != null && CollectionUtil.indexWhere(solution.getProjects(),
-                p -> p.getDataFilePath().equals(projectHolder.get().getDataFilePath())) != -1) {
+        if (solution != null) {
 
             logger.atDebug().log("solution exists.");
             var projectsToSave = solution.getProjects().stream()
@@ -411,7 +410,12 @@ public class MainFramePresenter {
                 projectsToSave.parallelStream().forEach(this::saveProject);
             }
 
-        } else if (paintContextService.creasePatternChangeExists()) {
+        }
+
+        var isCurrentProjectInSolution = solution != null && CollectionUtil.indexWhere(solution.getProjects(),
+                p -> p.getDataFilePath().equals(projectHolder.get().getDataFilePath())) != -1;
+
+        if (!isCurrentProjectInSolution && paintContextService.creasePatternChangeExists()) {
             // confirm saving edited opx
             if (view.showSaveOnCloseDialog()) {
 
