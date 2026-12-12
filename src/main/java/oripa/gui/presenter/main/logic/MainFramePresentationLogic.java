@@ -248,6 +248,10 @@ public class MainFramePresentationLogic {
         return mainFrameFilePresentationLogic.loadFile(filePath);
     }
 
+    public Optional<Project> loadProject(final String path) {
+        return mainFrameFilePresentationLogic.loadProject(path);
+    }
+
     public void importFileUsingGUI(final Runnable importStateAction) {
         mainFrameFilePresentationLogic.importFileUsingGUI();
         importStateAction.run();

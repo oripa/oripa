@@ -38,6 +38,10 @@ public class Solution {
         this.solutionPath = solutionPath;
     }
 
+    public void setProject(final Project project, final int index) {
+        projects.set(index, project);
+    }
+
     public void addProject(final Project project) {
         if (projects.stream().anyMatch(p -> p.getDataFilePath().equals(project.getDataFilePath()))) {
             throw new IllegalArgumentException(project.getDataFilePath() + " is already added.");
@@ -65,6 +69,9 @@ public class Solution {
         projects.add(to, projects.remove(from));
     }
 
+    /**
+     * @return unmodifiable list.
+     */
     public List<Project> getProjects() {
         return Collections.unmodifiableList(projects);
     }

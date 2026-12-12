@@ -25,6 +25,8 @@ import java.util.NavigableMap;
 import java.util.NavigableSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
 
 /**
  * @author OUCHI Koji
@@ -135,5 +137,12 @@ public class CollectionUtil {
     public static <T> NavigableSet<T> rangeSetInclusive(final NavigableSet<T> set,
             final T from, final T to) {
         return set.subSet(from, true, to, true);
+    }
+
+    public static <T> int indexWhere(final List<T> list, final Predicate<? super T> predicate) {
+        return IntStream.range(0, list.size())
+                .filter(i -> predicate.test(list.get(i)))
+                .findFirst()
+                .orElse(-1);
     }
 }

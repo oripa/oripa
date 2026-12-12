@@ -26,6 +26,7 @@ import java.util.function.Supplier;
 import oripa.gui.view.FrameView;
 import oripa.project.Project;
 import oripa.solution.Solution;
+import oripa.swing.view.main.SolutionTree.TreeNodeData;
 
 /**
  * @author OUCHI Koji
@@ -117,7 +118,7 @@ public interface MainFrameView extends FrameView {
 
     void setSolution(Solution solution);
 
-    void setSolutionTreeItemDoubleClickListener(Consumer<Project> listener);
+    void setSolutionTreeItemDoubleClickListener(Consumer<TreeNodeData<Project>> listener);
 
     void setSolutionTreeNodeRemovedListener(Consumer<Integer> listener);
 

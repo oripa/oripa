@@ -51,6 +51,8 @@ public class Project implements PropertyHolder {
     private String dataFilePath = "";
     private PaintContext paintContext;
 
+    private boolean loaded = false;
+
     private static final List<FileType<Doc>> projectFileTypes = List.of(
             DocFileTypes.opx(),
             DocFileTypes.fold());
@@ -138,6 +140,14 @@ public class Project implements PropertyHolder {
     @Override
     public void setProperty(final Property property) {
         this.property = property;
+    }
+
+    public boolean isLoaded() {
+        return loaded;
+    }
+
+    public void setLoaded(final boolean loaded) {
+        this.loaded = loaded;
     }
 
     @Override

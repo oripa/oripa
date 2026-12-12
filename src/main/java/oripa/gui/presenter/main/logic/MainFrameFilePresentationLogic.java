@@ -203,6 +203,10 @@ public class MainFrameFilePresentationLogic {
         return fileAccessPresentationLogic.loadFile(filePath);
     }
 
+    public Optional<Project> loadProject(final String path) {
+        return fileAccessPresentationLogic.loadProject(path);
+    }
+
     public void importFileUsingGUI() {
         try {
             var selection = dialogPresenterFactory.createDocFileSelectionPresenter(

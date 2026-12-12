@@ -38,6 +38,7 @@ import oripa.persistence.doc.DocFileTypes;
 import oripa.project.Project;
 import oripa.project.ProjectHolder;
 import oripa.solution.Solution;
+import oripa.util.collection.CollectionUtil;
 
 /**
  * @author OUCHI Koji
@@ -151,9 +152,26 @@ public class MainFramePresenter {
 
         addPaintMenuItemsListener();
 
-        view.setSolutionTreeItemDoubleClickListener(p -> {
+        view.setSolutionTreeItemDoubleClickListener(nodeData -> {
             logger.atDebug().log("open project from tree.");
-            projectHolder.set(p);
+
+            if (!nodeData.item().isLoaded()) {
+                logger.atDebug().log("lazy load.");
+                var project = presentationLogic.loadProject(nodeData.filePath()).orElseThrow();
+                project.setLoaded(true);
+
+                var index = CollectionUtil.indexWhere(solution.getProjects(),
+                        p -> p.getDataFilePath().equals(project.getDataFilePath()));
+                if (index == -1) {
+                    solution.addProject(project);
+                } else {
+                    solution.setProject(project, index);
+                }
+
+                nodeData.setItem(project);
+            }
+
+            projectHolder.set(nodeData.item());
 
             afterLoadFile();
         });
@@ -166,6 +184,7 @@ public class MainFramePresenter {
         view.setEstimationResultSaveColorsListener(presentationLogic::setEstimationResultSaveColors);
 
         view.addWindowClosingListener(this::windowClosing);
+
     }
 
     private void addImportActionListener() {
@@ -378,11 +397,15 @@ public class MainFramePresenter {
     }
 
     private void windowClosing() {
-        if (solution != null) {
+        if (solution != null && CollectionUtil.indexWhere(solution.getProjects(),
+                p -> p.getDataFilePath().equals(projectHolder.get().getDataFilePath())) != -1) {
+
+            logger.atDebug().log("solution exists.");
             var projectsToSave = solution.getProjects().stream()
                     .filter(Project::isProjectFile)
                     .filter(project -> project.getPaintContext().creasePatternChangeExists())
                     .toList();
+            logger.atDebug().addKeyValue("projects to save", projectsToSave).log();
 
             if (!projectsToSave.isEmpty() && view.showSaveFilesOnCloseDialog()) {
                 projectsToSave.parallelStream().forEach(this::saveProject);

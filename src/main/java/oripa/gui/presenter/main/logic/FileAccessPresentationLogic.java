@@ -30,6 +30,7 @@ import org.slf4j.LoggerFactory;
 import jakarta.inject.Inject;
 import oripa.application.main.DocFileAccess;
 import oripa.application.main.PaintContextService;
+import oripa.domain.projectprop.Property;
 import oripa.gui.presenter.main.PainterScreenPresenter;
 import oripa.gui.view.main.MainFrameView;
 import oripa.gui.view.main.PainterScreenSetting;
@@ -188,6 +189,21 @@ public class FileAccessPresentationLogic {
         }
     }
 
+    public Optional<Project> loadProject(final String path) {
+        try {
+            var docOpt = dataFileAccess.loadFile(path);
+            return docOpt.map(doc -> {
+                var project = projectFactory.create(doc, path);
+
+                return project;
+            });
+        } catch (DataAccessException | IllegalArgumentException e) {
+            logger.error("failed to load", e);
+            view.showLoadFailureErrorMessage(e);
+            return Optional.empty();
+        }
+    }
+
     public void importFile(final String path) {
 
         var docOpt = dataFileAccess.loadFile(path);
@@ -199,26 +215,16 @@ public class FileAccessPresentationLogic {
     public Optional<Solution> loadDirectory(final String directoryPath, final Supplier<Boolean> cancel) {
         try {
 
-            var pathToDoc = dataFileAccess.loadFilesFromDirectory(
-                    directoryPath, Project::projectFileTypeMatch, cancel);
+            var paths = dataFileAccess.loadPathsFromDirectory(
+                    directoryPath, Project::projectFileTypeMatch);
 
-            var projects = pathToDoc.entrySet().stream()
-                    .map(entry -> {
-                        var path = entry.getKey();
-                        var doc = entry.getValue();
-                        var project = projectFactory.create(doc.getProperty(), path);
-                        var context = project.getPaintContext();
-                        context.setCreasePattern(doc.getCreasePattern());
-
-                        return project;
-                    })
+            var projects = paths.stream()
+                    .map(path -> projectFactory.create(new Property(), path))
                     .sorted(Comparator.comparing(Project::getDataFilePath))
                     .toList();
 
             var solution = new Solution(directoryPath);
             projects.stream().forEach(solution::addProject);
-
-            view.setSolution(solution);
 
             return Optional.of(solution);
         } catch (IOException | DataAccessException | IllegalArgumentException e) {

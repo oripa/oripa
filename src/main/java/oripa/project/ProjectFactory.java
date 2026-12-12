@@ -21,6 +21,7 @@ package oripa.project;
 import jakarta.inject.Inject;
 import oripa.domain.paint.PaintContextFactory;
 import oripa.domain.projectprop.Property;
+import oripa.persistence.doc.Doc;
 
 /**
  * @author OUCHI Koji
@@ -32,6 +33,12 @@ public class ProjectFactory {
     @Inject
     public ProjectFactory(final PaintContextFactory paintContextFactory) {
         this.paintContextFactory = paintContextFactory;
+    }
+
+    public Project create(final Doc doc, final String name) {
+        var project = create(doc.getProperty(), name);
+        project.getPaintContext().setCreasePattern(doc.getCreasePattern());
+        return project;
     }
 
     public Project create(final Property property, final String name) {

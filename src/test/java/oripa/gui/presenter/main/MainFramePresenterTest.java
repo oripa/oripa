@@ -403,6 +403,9 @@ class MainFramePresenterTest {
                     Project projectToSave = mock();
                     Project projectToIgnore = mock();
 
+                    when(projectHolder.get()).thenReturn(projectToSave);
+                    when(projectToSave.getDataFilePath()).thenReturn("dummy.opx");
+
                     when(projectToSave.isProjectFile()).thenReturn(true);
                     PaintContext paintContextToSave = mock();
                     when(projectToSave.getPaintContext()).thenReturn(paintContextToSave);

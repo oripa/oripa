@@ -57,14 +57,14 @@ public class SolutionTree<T> extends JTree implements TreeModelListener {
     private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private static final long serialVersionUID = 1L;
 
-    private Consumer<T> itemDoubleClickListener;
+    private Consumer<TreeNodeData<T>> itemDoubleClickListener;
     private Consumer<Integer> nodeRemovedListener;
     private BiConsumer<T, Integer> nodeInsertedListener;
 
     public static class TreeNodeData<T> {
         private String name;
         private String filePath;
-        private final T item;
+        private T item;
 
         public TreeNodeData(final String name, final String filePath, final T item) {
             this.name = name;
@@ -90,6 +90,10 @@ public class SolutionTree<T> extends JTree implements TreeModelListener {
 
         public T item() {
             return item;
+        }
+
+        public void setItem(final T item) {
+            this.item = item;
         }
 
         @Override
@@ -313,11 +317,9 @@ public class SolutionTree<T> extends JTree implements TreeModelListener {
 
                     @SuppressWarnings("unchecked")
                     var data = (TreeNodeData<T>) node.getUserObject();
-                    var item = data.item();
-                    if (item != null) {
-                        logger.atDebug().log("firing double click event.");
-                        itemDoubleClickListener.accept(item);
-                    }
+                    logger.atDebug().log("firing double click event.");
+                    itemDoubleClickListener.accept(data);
+
                 }
             }
         });
@@ -385,7 +387,7 @@ public class SolutionTree<T> extends JTree implements TreeModelListener {
         getModel().addTreeModelListener(this);
     }
 
-    public void setItemDoubleClickListener(final Consumer<T> listener) {
+    public void setItemDoubleClickListener(final Consumer<TreeNodeData<T>> listener) {
         itemDoubleClickListener = listener;
     }
 

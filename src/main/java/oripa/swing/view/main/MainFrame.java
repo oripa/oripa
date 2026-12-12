@@ -617,7 +617,7 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
     }
 
     @Override
-    public void setSolutionTreeItemDoubleClickListener(final Consumer<Project> listener) {
+    public void setSolutionTreeItemDoubleClickListener(final Consumer<TreeNodeData<Project>> listener) {
         solutionTree.setItemDoubleClickListener(listener);
     }
 
