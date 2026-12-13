@@ -46,13 +46,15 @@ import javax.swing.tree.TreePath;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import oripa.gui.view.main.SolutionTreeView;
+import oripa.gui.view.main.TreeNodeData;
 import oripa.swing.view.util.KeyBinding;
 
 /**
  * @author OUCHI Koji
  *
  */
-public class SolutionTree<T> extends JTree implements TreeModelListener {
+public class SolutionTree<T> extends JTree implements TreeModelListener, SolutionTreeView<T> {
 
     private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private static final long serialVersionUID = 1L;
@@ -60,47 +62,6 @@ public class SolutionTree<T> extends JTree implements TreeModelListener {
     private Consumer<TreeNodeData<T>> itemDoubleClickListener;
     private Consumer<Integer> nodeRemovedListener;
     private BiConsumer<T, Integer> nodeInsertedListener;
-
-    public static class TreeNodeData<T> {
-        private String name;
-        private String filePath;
-        private T item;
-
-        public TreeNodeData(final String name, final String filePath, final T item) {
-            this.name = name;
-            this.filePath = filePath;
-            this.item = item;
-        }
-
-        public String name() {
-            return name;
-        }
-
-        public void setName(final String name) {
-            this.name = name;
-        }
-
-        public String filePath() {
-            return filePath;
-        }
-
-        public void setFilePath(final String filePath) {
-            this.filePath = filePath;
-        }
-
-        public T item() {
-            return item;
-        }
-
-        public void setItem(final T item) {
-            this.item = item;
-        }
-
-        @Override
-        public final String toString() {
-            return name;
-        }
-    }
 
     // from https://stackoverflow.com/a/67962434
     private class TreeTransferHandler extends TransferHandler {
@@ -376,6 +337,7 @@ public class SolutionTree<T> extends JTree implements TreeModelListener {
 
     }
 
+    @Override
     public void setSolution(final TreeNodeData<T> root, final List<TreeNodeData<T>> items) {
         var solutionNode = new DefaultMutableTreeNode(root);
 
@@ -387,14 +349,17 @@ public class SolutionTree<T> extends JTree implements TreeModelListener {
         getModel().addTreeModelListener(this);
     }
 
+    @Override
     public void setItemDoubleClickListener(final Consumer<TreeNodeData<T>> listener) {
         itemDoubleClickListener = listener;
     }
 
+    @Override
     public void setNodeRemovedListener(final Consumer<Integer> listener) {
         nodeRemovedListener = listener;
     }
 
+    @Override
     public void setNodeInsertedListener(final BiConsumer<T, Integer> listener) {
         nodeInsertedListener = listener;
     }

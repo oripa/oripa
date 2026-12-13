@@ -51,6 +51,8 @@ import oripa.gui.view.main.MainFrameSetting;
 import oripa.gui.view.main.MainFrameView;
 import oripa.gui.view.main.PainterScreenSetting;
 import oripa.gui.view.main.PainterScreenView;
+import oripa.gui.view.main.SolutionTreeView;
+import oripa.gui.view.main.TreeNodeData;
 import oripa.gui.view.main.UIPanelSetting;
 import oripa.gui.view.main.UIPanelView;
 import oripa.project.Project;
@@ -58,8 +60,6 @@ import oripa.resource.Constants;
 import oripa.resource.ResourceHolder;
 import oripa.resource.ResourceKey;
 import oripa.resource.StringID;
-import oripa.solution.Solution;
-import oripa.swing.view.main.SolutionTree.TreeNodeData;
 import oripa.swing.view.util.Dialogs;
 import oripa.swing.view.util.ImageResourceLoader;
 import oripa.swing.view.util.KeyBinding;
@@ -328,13 +328,8 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
     }
 
     @Override
-    public void setSolution(final Solution solution) {
-        solutionTree.setSolution(
-                new TreeNodeData<Project>(solution.getSolutionName(), solution.getSolutionPath(), null),
-                solution.getProjects().stream()
-                        .map(p -> new TreeNodeData<Project>(p.getDataFileName().orElse(""), p.getDataFilePath(), p))
-                        .toList());
-
+    public SolutionTreeView<Project> getSolutionTreeView() {
+        return solutionTree;
     }
 
     private void setAccelerators() {

@@ -33,6 +33,7 @@ import oripa.gui.view.main.MainFrameSetting;
 import oripa.gui.view.main.MainFrameView;
 import oripa.gui.view.main.PainterScreenSetting;
 import oripa.gui.view.main.PainterScreenView;
+import oripa.gui.view.main.SolutionTreeView;
 import oripa.gui.view.main.UIPanelSetting;
 import oripa.gui.view.main.UIPanelView;
 import oripa.gui.viewsetting.main.KeyProcessingImpl;
@@ -40,6 +41,7 @@ import oripa.gui.viewsetting.main.KeyProcessingImpl.KeyOnOffListener;
 import oripa.gui.viewsetting.main.MainFrameSettingImpl;
 import oripa.gui.viewsetting.main.PainterScreenSettingImpl;
 import oripa.gui.viewsetting.main.UIPanelSettingImpl;
+import oripa.project.Project;
 
 /**
  * @author OUCHI Koji
@@ -78,6 +80,11 @@ public class MainViewOripaModule extends AbstractModule {
     @Provides
     UIPanelView getUIPanelView(final MainFrameView mainFrame) {
         return mainFrame.getUIPanelView();
+    }
+
+    @Provides
+    SolutionTreeView<Project> getSolutionTreeView(final MainFrameView mainFrame) {
+        return mainFrame.getSolutionTreeView();
     }
 
 }

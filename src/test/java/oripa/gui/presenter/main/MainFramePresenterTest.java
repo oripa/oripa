@@ -42,6 +42,7 @@ import oripa.domain.paint.PaintContext;
 import oripa.gui.bind.state.BindingObjectFactoryFacade;
 import oripa.gui.presenter.main.logic.MainFramePaintMenuListenerFactory;
 import oripa.gui.presenter.main.logic.MainFramePresentationLogic;
+import oripa.gui.presenter.main.logic.SolutionTreePresentationLogic;
 import oripa.gui.presenter.plugin.GraphicMouseActionPlugin;
 import oripa.gui.view.main.MainFrameView;
 import oripa.persistence.dao.FileType;
@@ -52,7 +53,6 @@ import oripa.project.ProjectHolder;
 import oripa.resource.ResourceKey;
 import oripa.solution.Solution;
 import oripa.util.collection.CollectionUtil;
-import oripa.util.file.FileFactory;
 
 /**
  * @author OUCHI Koji
@@ -86,7 +86,7 @@ class MainFramePresenterTest {
     Solution solution;
 
     @Mock
-    FileFactory fileFactory;
+    SolutionTreePresentationLogic solutionTreeLogic;
 
     @Mock
     List<GraphicMouseActionPlugin> plugins;
@@ -508,17 +508,17 @@ class MainFramePresenterTest {
                             when(presentationLogic.saveFileToCurrentPath(fileType)).thenReturn(path);
 
                             // setup for afterSave()
-                            int projectIndex = 0;
-                            File file = mock();
-                            when(file.getParent()).thenReturn(parentPath);
-                            when(fileFactory.create(any())).thenReturn(file);
-                            when(solution.getSolutionPath()).thenReturn(parentPath);
-
-                            PaintContext paintContext = mock();
-                            when(project.getPaintContext()).thenReturn(paintContext);
-                            when(solution.getProjects()).thenReturn(List.of(project));
-
-                            utilStatic.when(() -> CollectionUtil.indexWhere(any(), any())).thenReturn(projectIndex);
+//                            int projectIndex = 0;
+//                            File file = mock();
+//                            when(file.getParent()).thenReturn(parentPath);
+//                            when(fileFactory.create(any())).thenReturn(file);
+//                            when(solution.getSolutionPath()).thenReturn(parentPath);
+//
+//                            PaintContext paintContext = mock();
+//                            when(project.getPaintContext()).thenReturn(paintContext);
+//                            when(solution.getProjects()).thenReturn(List.of(project));
+//
+//                            utilStatic.when(() -> CollectionUtil.indexWhere(any(), any())).thenReturn(projectIndex);
 
                             // load solution
                             when(presentationLogic.loadDirectoryUsingGUI(any())).thenReturn(Optional.of(solution));
@@ -590,46 +590,42 @@ class MainFramePresenterTest {
                 void succeeds() {
 
                     try (var projectStatic = mockStatic(Project.class)) {
-                        try (var utilStatic = mockStatic(CollectionUtil.class)) {
 
-                            String path = "parent" + File.pathSeparator + "path";
-                            String parentPath = "parent";
-                            Project project = mock();
+                        String path = "parent" + File.pathSeparator + "path";
 
-                            projectStatic.when(() -> Project.projectFileTypeMatch(path)).thenReturn(true);
+                        projectStatic.when(() -> Project.projectFileTypeMatch(path)).thenReturn(true);
 
-                            when(presentationLogic.saveFileUsingGUI()).thenReturn(path);
+                        when(presentationLogic.saveFileUsingGUI()).thenReturn(path);
 
-                            // setup for afterSave()
-                            int projectIndex = -1;
-                            File file = mock();
-                            when(file.getParent()).thenReturn(parentPath);
-                            when(fileFactory.create(any())).thenReturn(file);
-                            when(solution.getSolutionPath()).thenReturn(parentPath);
+                        // setup for afterSave()
+//                            int projectIndex = -1;
+//                            File file = mock();
+//                            when(file.getParent()).thenReturn(parentPath);
+//                            when(fileFactory.create(any())).thenReturn(file);
+//                            when(solution.getSolutionPath()).thenReturn(parentPath);
+//
+//                            when(presentationLogic.loadProject(any())).thenReturn(Optional.of(project));
+//
+//                            utilStatic.when(() -> CollectionUtil.indexWhere(any(), any())).thenReturn(projectIndex);
 
-                            when(presentationLogic.loadProject(any())).thenReturn(Optional.of(project));
+                        // load solution
+                        when(presentationLogic.loadDirectoryUsingGUI(any())).thenReturn(Optional.of(solution));
 
-                            utilStatic.when(() -> CollectionUtil.indexWhere(any(), any())).thenReturn(projectIndex);
+                        construct();
 
-                            // load solution
-                            when(presentationLogic.loadDirectoryUsingGUI(any())).thenReturn(Optional.of(solution));
+                        verify(view).addOpenDirectoryButtonListener(openDirectoryCaptor.capture());
+                        openDirectoryCaptor.getValue().accept(() -> false);
 
-                            construct();
+                        verify(view).addSaveAsButtonListener(listenerCaptor.capture());
+                        listenerCaptor.getValue().run();
 
-                            verify(view).addOpenDirectoryButtonListener(openDirectoryCaptor.capture());
-                            openDirectoryCaptor.getValue().accept(() -> false);
+                        // verify before save
+                        verifyBeforeSave();
 
-                            verify(view).addSaveAsButtonListener(listenerCaptor.capture());
-                            listenerCaptor.getValue().run();
+                        verify(presentationLogic).saveFileUsingGUI();
 
-                            // verify before save
-                            verifyBeforeSave();
-
-                            verify(presentationLogic).saveFileUsingGUI();
-
-                            // verify after save
-                            verifyAfterSave(true, path);
-                        }
+                        // verify after save
+                        verifyAfterSave(true, path);
                     }
                 }
             }
@@ -641,9 +637,7 @@ class MainFramePresenterTest {
             void verifyAfterSave(
                     final boolean projectFileTypeMatch,
                     final String path) {
-                if (projectFileTypeMatch) {
-                    verify(projectHolder, atLeastOnce()).set(any());
-                }
+                verify(solutionTreeLogic).afterSaveFile(path, any());
                 verify(presentationLogic).updateMenu();
                 verify(presentationLogic, atLeastOnce()).updateTitleText();
 
@@ -845,11 +839,11 @@ class MainFramePresenterTest {
         return new MainFramePresenter(
                 view,
                 presentationLogic,
+                solutionTreeLogic,
                 dialogPresenterFactory,
                 paintMenuListenerFactory,
                 projectHolder,
                 paintContextService,
-                fileFactory,
                 plugins);
     }
 

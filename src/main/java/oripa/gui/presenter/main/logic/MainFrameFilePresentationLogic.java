@@ -29,6 +29,8 @@ import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.google.inject.Singleton;
+
 import jakarta.inject.Inject;
 import oripa.application.main.DocFileAccess;
 import oripa.file.FileHistory;
@@ -48,6 +50,7 @@ import oripa.util.file.FileFactory;
  * @author OUCHI Koji
  *
  */
+@Singleton
 public class MainFrameFilePresentationLogic {
     private static Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 

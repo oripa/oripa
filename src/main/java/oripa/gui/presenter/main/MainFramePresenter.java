@@ -30,6 +30,7 @@ import oripa.application.main.PaintContextService;
 import oripa.geom.RectangleDomain;
 import oripa.gui.presenter.main.logic.MainFramePaintMenuListenerFactory;
 import oripa.gui.presenter.main.logic.MainFramePresentationLogic;
+import oripa.gui.presenter.main.logic.SolutionTreePresentationLogic;
 import oripa.gui.presenter.plugin.GraphicMouseActionPlugin;
 import oripa.gui.view.main.MainFrameView;
 import oripa.persistence.dao.FileType;
@@ -37,9 +38,6 @@ import oripa.persistence.doc.Doc;
 import oripa.persistence.doc.DocFileTypes;
 import oripa.project.Project;
 import oripa.project.ProjectHolder;
-import oripa.solution.Solution;
-import oripa.util.collection.CollectionUtil;
-import oripa.util.file.FileFactory;
 
 /**
  * @author OUCHI Koji
@@ -58,32 +56,31 @@ public class MainFramePresenter {
     private final PaintContextService paintContextService;
     private final MainFramePaintMenuListenerFactory paintMenuListenerFactory;
 
-    private Solution solution;
-
-    private final FileFactory fileFactory;
+    // private Solution solution;
+    private final SolutionTreePresentationLogic solutionTreeLogic;
 
     @Inject
     public MainFramePresenter(
             final MainFrameView view,
             final MainFramePresentationLogic presentationLogic,
+            final SolutionTreePresentationLogic solutionTreLogic,
             final MainDialogPresenterFactory dialogPresenterFactory,
             final MainFramePaintMenuListenerFactory paintMenuListenerFactory,
             final ProjectHolder projectHolder,
             final PaintContextService paintContextService,
-            final FileFactory fileFactory,
             final List<GraphicMouseActionPlugin> plugins) {
 
         this.view = view;
 
         this.presentationLogic = presentationLogic;
+        this.solutionTreeLogic = solutionTreLogic;
+
         this.dialogPresenterFactory = dialogPresenterFactory;
 
         this.projectHolder = projectHolder;
         this.paintContextService = paintContextService;
 
         this.paintMenuListenerFactory = paintMenuListenerFactory;
-
-        this.fileFactory = fileFactory;
 
         presentationLogic.loadIniFile();
 
@@ -159,29 +156,11 @@ public class MainFramePresenter {
         addPaintMenuItemsListener();
 
         view.setSolutionTreeItemDoubleClickListener(nodeData -> {
-            logger.atDebug().log("open project from tree.");
-
-            if (!nodeData.item().isLoaded()) {
-                logger.atDebug().log("lazy load.");
-                var project = loadProject(nodeData.filePath());
-
-                var index = CollectionUtil.indexByProperty(solution.getProjects(),
-                        project, Project::getDataFilePath);
-                if (index == -1) {
-                    solution.addProject(project);
-                } else {
-                    solution.setProject(project, index);
-                }
-
-                nodeData.setItem(project);
-            }
-
-            projectHolder.set(nodeData.item());
-
+            solutionTreeLogic.lazyLoad(nodeData, this::loadProject);
             afterLoadFile();
         });
-        view.setSolutionTreeNodeInsertedListener((p, i) -> solution.insertProject(p, i));
-        view.setSolutionTreeNodeRemovedListener(i -> solution.removeProject(i));
+        view.setSolutionTreeNodeInsertedListener(solutionTreeLogic::insertProject);
+        view.setSolutionTreeNodeRemovedListener(solutionTreeLogic::removeProject);
 
         view.addMRUFileButtonListener(this::loadFile);
         view.addMRUFilesMenuItemUpdateListener(presentationLogic::updateMRUFilesMenuItem);
@@ -323,31 +302,7 @@ public class MainFramePresenter {
      */
     private void afterSaveFile(final String path) {
 
-        if (Project.projectFileTypeMatch(path)) {
-            if (fileFactory.create(path).getParent().equals(solution.getSolutionPath())) {
-                var index = CollectionUtil.indexWhere(solution.getProjects(),
-                        p -> p.getDataFilePath().equals(path));
-                if (index != -1) {
-                    logger.atTrace().log("get existing project");
-
-                    var existing = solution.getProjects().get(index);
-                    existing.setLoaded(true);
-                    existing.getPaintContext().clearCreasePatternChanged();
-                    existing.getPaintContext().creasePatternUndo();
-                    projectHolder.set(existing);
-                } else {
-
-                    logger.atTrace().log("add project to tree");
-                    // refresh by reloading
-                    var project = loadProject(path);
-
-                    solution.addProject(project);
-                    projectHolder.set(project);
-
-                    view.setSolution(solution);
-                }
-            }
-        }
+        solutionTreeLogic.afterSaveFile(path, this::loadProject);
 
         presentationLogic.updateMenu();
         presentationLogic.updateTitleText();
@@ -389,19 +344,16 @@ public class MainFramePresenter {
 
     private void loadDirectoryUsingGUI(final Supplier<Boolean> cancel) {
         try {
-            if (solution != null) {
+            if (solutionTreeLogic.hasSolution()) {
                 saveChangedSolution();
             }
 
             presentationLogic.loadDirectoryUsingGUI(cancel).ifPresent(solution -> {
-                this.solution = solution;
-                view.setSolution(solution);
-                // startPollingSolution();
+                solutionTreeLogic.setSolution(solution);
             });
         } catch (Exception e) {
             view.showLoadFailureErrorMessage(e);
         }
-
     }
 
     private Project loadProject(final String path) {
@@ -436,28 +388,18 @@ public class MainFramePresenter {
     }
 
     private void saveChangedSolution() {
-        logger.atDebug().log("solution exists.");
-        var projectsToSave = solution.getProjects().stream()
-                .filter(Project::isProjectFile)
-                .filter(project -> project.getPaintContext().creasePatternChangeExists())
-                .toList();
-        logger.atDebug().addKeyValue("projects to save", projectsToSave).log();
-
+        var projectsToSave = solutionTreeLogic.getProjectsToSave();
         if (!projectsToSave.isEmpty() && view.showSaveFilesOnCloseDialog()) {
             projectsToSave.parallelStream().forEach(this::saveProject);
         }
-
     }
 
     private void windowClosing() {
-        if (solution != null) {
+        if (solutionTreeLogic.hasSolution()) {
             saveChangedSolution();
         }
 
-        var isCurrentProjectInSolution = solution != null && CollectionUtil.containsByProperty(solution.getProjects(),
-                projectHolder.get(), Project::getDataFilePath);
-
-        if (!isCurrentProjectInSolution && paintContextService.creasePatternChangeExists()) {
+        if (!solutionTreeLogic.isCurrentProjectInSolution() && paintContextService.creasePatternChangeExists()) {
             // confirm saving edited opx
             if (view.showSaveOnCloseDialog()) {
 
