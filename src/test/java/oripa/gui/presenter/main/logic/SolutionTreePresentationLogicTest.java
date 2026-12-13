@@ -81,6 +81,7 @@ class SolutionTreePresentationLogicTest {
                     when(solution.getSolutionPath()).thenReturn(parentPath);
 
                     PaintContext paintContext = mock();
+                    when(paintContext.creasePatternUndo()).thenReturn(mock());
                     when(project.getPaintContext()).thenReturn(paintContext);
                     when(solution.getProjects()).thenReturn(List.of(project));
 
