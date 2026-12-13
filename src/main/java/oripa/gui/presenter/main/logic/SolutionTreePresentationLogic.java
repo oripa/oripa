@@ -132,7 +132,9 @@ public class SolutionTreePresentationLogic {
                     var existing = solution.getProjects().get(index);
                     existing.setLoaded(true);
                     existing.getPaintContext().clearCreasePatternChanged();
-                    existing.getPaintContext().creasePatternUndo();
+                    // not necessary but to keep consistent with the case of
+                    // adding.
+                    existing.getPaintContext().creasePatternUndo().clear();
                     projectHolder.set(existing);
 
                 } else {
