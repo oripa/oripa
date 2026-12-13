@@ -21,9 +21,7 @@ package oripa.application;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -123,26 +121,6 @@ public class FileAccessService<Data> {
                 .toList();
 
         return filePaths;
-    }
-
-    public Map<String, Data> loadFilesFromDirectory(final String directoryPath, final Predicate<String> filter,
-            final Supplier<Boolean> cancel)
-            throws IOException {
-        var paths = loadPathsFromDirectory(directoryPath, filter);
-
-        var map = new ConcurrentHashMap<String, Data>();
-
-        paths.parallelStream().forEach(path -> {
-            if (cancel.get()) {
-                if (!map.isEmpty()) {
-                    map.clear();
-                }
-                return;
-            }
-            map.put(path, loadFile(path).orElseThrow());
-        });
-
-        return map;
     }
 
 }

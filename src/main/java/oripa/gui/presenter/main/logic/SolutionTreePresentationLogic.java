@@ -65,10 +65,6 @@ public class SolutionTreePresentationLogic {
                         .toList());
     }
 
-    public Solution getSolution() {
-        return solution;
-    }
-
     public void lazyLoad(final TreeNodeData<Project> nodeData,
             final Function<String, Project> loadProject) {
         logger.atDebug().log("open project from tree.");
