@@ -283,7 +283,7 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
         var treeScroll = new JScrollPane(solutionTree, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
                 JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         treeScroll.setAlignmentX(JPanel.LEFT_ALIGNMENT);
-        treeScroll.setPreferredSize(new Dimension(200, 900));
+        treeScroll.setPreferredSize(new Dimension(250, 900));
 
         getContentPane().setLayout(new BorderLayout());
         getContentPane().add(uiScroll, BorderLayout.WEST);
