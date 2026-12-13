@@ -194,6 +194,7 @@ public class FileAccessPresentationLogic {
             var docOpt = dataFileAccess.loadFile(path);
             return docOpt.map(doc -> {
                 var project = projectFactory.create(doc, path);
+                project.setLoaded(true);
 
                 return project;
             });

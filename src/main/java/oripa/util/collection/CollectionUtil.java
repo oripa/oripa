@@ -147,7 +147,7 @@ public class CollectionUtil {
                 .orElse(-1);
     }
 
-    public static <T, R> int indexWhere(final List<T> list, final T target,
+    public static <T, R> int indexByProperty(final List<T> list, final T target,
             final Function<? super T, ? super R> propertyGetter) {
         return IntStream.range(0, list.size())
                 .filter(i -> propertyGetter.apply(list.get(i)).equals(propertyGetter.apply(target)))
@@ -155,12 +155,7 @@ public class CollectionUtil {
                 .orElse(-1);
     }
 
-    public static <T, R> boolean containsWhere(final List<T> list, final Predicate<? super T> predicate) {
-        return list.stream()
-                .anyMatch(predicate);
-    }
-
-    public static <T, R> boolean containsWhere(final List<T> list, final T target,
+    public static <T, R> boolean containsByProperty(final List<T> list, final T target,
             final Function<? super T, ? super R> propertyGetter) {
         return list.stream()
                 .anyMatch((v) -> propertyGetter.apply(v).equals(propertyGetter.apply(target)));

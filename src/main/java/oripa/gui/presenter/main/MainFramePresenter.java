@@ -164,10 +164,9 @@ public class MainFramePresenter {
             if (!nodeData.item().isLoaded()) {
                 logger.atDebug().log("lazy load.");
                 var project = loadProject(nodeData.filePath());
-                project.setLoaded(true);
 
-                var index = CollectionUtil.indexWhere(solution.getProjects(),
-                        p -> p.getDataFilePath().equals(project.getDataFilePath()));
+                var index = CollectionUtil.indexByProperty(solution.getProjects(),
+                        project, Project::getDataFilePath);
                 if (index == -1) {
                     solution.addProject(project);
                 } else {
@@ -343,7 +342,6 @@ public class MainFramePresenter {
                     var project = loadProject(path);
 
                     solution.addProject(project);
-                    project.setLoaded(true);
                     projectHolder.set(project);
 
                     view.setSolution(solution);
@@ -452,14 +450,12 @@ public class MainFramePresenter {
     }
 
     private void windowClosing() {
-        // stopPollingSolution();
-
         if (solution != null) {
             saveChangedSolution();
         }
 
-        var isCurrentProjectInSolution = solution != null && CollectionUtil.indexWhere(solution.getProjects(),
-                p -> p.getDataFilePath().equals(projectHolder.get().getDataFilePath())) != -1;
+        var isCurrentProjectInSolution = solution != null && CollectionUtil.containsByProperty(solution.getProjects(),
+                projectHolder.get(), Project::getDataFilePath);
 
         if (!isCurrentProjectInSolution && paintContextService.creasePatternChangeExists()) {
             // confirm saving edited opx
