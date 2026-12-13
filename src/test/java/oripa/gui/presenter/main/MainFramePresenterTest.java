@@ -27,7 +27,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -399,9 +398,6 @@ class MainFramePresenterTest {
 
                 }
 
-                @Captor
-                ArgumentCaptor<Consumer<Supplier<Boolean>>> openDirectoryCaptor;
-
                 @Test
                 void saveProjectsAndSaveIniWhenCPChanged() {
 
@@ -537,8 +533,6 @@ class MainFramePresenterTest {
             class TestSaveAs {
                 @Captor
                 ArgumentCaptor<Runnable> listenerCaptor;
-                @Captor
-                ArgumentCaptor<Consumer<Supplier<Boolean>>> openDirectoryCaptor;
 
                 @SuppressWarnings("unchecked")
                 @Test
