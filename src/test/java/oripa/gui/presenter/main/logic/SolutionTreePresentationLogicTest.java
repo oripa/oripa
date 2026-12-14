@@ -31,7 +31,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import oripa.domain.paint.PaintContext;
 import oripa.gui.view.main.SolutionTreeView;
 import oripa.project.Project;
 import oripa.project.ProjectHolder;
@@ -80,9 +79,6 @@ class SolutionTreePresentationLogicTest {
                     when(fileFactory.create(any())).thenReturn(file);
                     when(solution.getSolutionPath()).thenReturn(parentPath);
 
-                    PaintContext paintContext = mock();
-                    when(paintContext.creasePatternUndo()).thenReturn(mock());
-                    when(project.getPaintContext()).thenReturn(paintContext);
                     when(solution.getProjects()).thenReturn(List.of(project));
 
                     utilStatic.when(() -> CollectionUtil.indexWhere(any(), any())).thenReturn(projectIndex);
@@ -90,6 +86,7 @@ class SolutionTreePresentationLogicTest {
                     presentationLogic.setSolution(solution);
                     presentationLogic.afterSaveFile(path, (p) -> project);
 
+                    verify(solution).setProject(project, projectIndex);
                     verify(projectHolder, atLeastOnce()).set(any());
                 }
             }

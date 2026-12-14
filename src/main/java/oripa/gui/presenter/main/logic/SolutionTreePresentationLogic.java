@@ -121,33 +121,28 @@ public class SolutionTreePresentationLogic {
         if (solution == null) {
             return;
         }
+        logger.atTrace()
+                .addKeyValue("path", path)
+                .addKeyValue("sol. path", solution.getSolutionPath())
+                .log();
 
         if (Project.projectFileTypeMatch(path)) {
             if (fileFactory.create(path).getParent().equals(solution.getSolutionPath())) {
                 var index = CollectionUtil.indexWhere(solution.getProjects(),
                         p -> p.getDataFilePath().equals(path));
-                if (index != -1) {
-                    logger.atTrace().log("get existing project");
 
-                    var existing = solution.getProjects().get(index);
-                    existing.setLoaded(true);
-                    existing.getPaintContext().clearCreasePatternChanged();
-                    // not necessary but to keep consistent with the case of
-                    // adding.
-                    existing.getPaintContext().creasePatternUndo().clear();
-                    projectHolder.set(existing);
+                // refresh by reloading. cloning is better, though.
+                var project = loadProject.apply(path);
 
-                } else {
-
-                    logger.atTrace().log("add project to tree");
-                    // refresh by reloading. cloning is better, though.
-                    var project = loadProject.apply(path);
-
+                if (index == -1) {
+                    logger.atDebug().log("add project to tree");
                     solution.addProject(project);
-                    projectHolder.set(project);
-
-                    setSolution(solution);
+                } else {
+                    logger.atDebug().log("update existing project");
+                    solution.setProject(project, index);
                 }
+                projectHolder.set(project);
+                setSolution(solution);
             }
         }
     }
