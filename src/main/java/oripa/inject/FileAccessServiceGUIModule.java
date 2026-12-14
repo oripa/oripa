@@ -24,10 +24,11 @@ import com.google.inject.Provides;
 import jakarta.inject.Singleton;
 import oripa.application.FileAccessService;
 import oripa.application.main.DocFileAccess;
+import oripa.application.main.PaintContextService;
 import oripa.domain.fold.halfedge.OrigamiModel;
-import oripa.domain.paint.PaintContext;
 import oripa.persistence.dao.FileDAO;
 import oripa.persistence.doc.Doc;
+import oripa.util.file.FileFactory;
 
 /**
  * @author OUCHI Koji
@@ -35,14 +36,16 @@ import oripa.persistence.doc.Doc;
  */
 public class FileAccessServiceGUIModule extends AbstractModule {
     @Provides
-    FileAccessService<OrigamiModel> createOrigamiModelService(final FileDAO<OrigamiModel> dao) {
-        return new FileAccessService<OrigamiModel>(dao);
+    FileAccessService<OrigamiModel> createOrigamiModelService(final FileDAO<OrigamiModel> dao,
+            final FileFactory fileFactory) {
+        return new FileAccessService<OrigamiModel>(dao, fileFactory);
     }
 
     @Provides
     @Singleton
-    DocFileAccess createDocFileAccess(final FileDAO<Doc> dao, final PaintContext paintContext) {
-        return new DocFileAccess(dao, paintContext);
+    DocFileAccess createDocFileAccess(
+            final FileDAO<Doc> dao, final FileFactory fileFactory, final PaintContextService paintContextService) {
+        return new DocFileAccess(dao, fileFactory, paintContextService);
     }
 
 }

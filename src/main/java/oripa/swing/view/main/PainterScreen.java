@@ -105,6 +105,8 @@ public class PainterScreen extends JPanel
         addPropertyChangeListenersToSetting();
 
         setBackground(Color.WHITE);
+
+        this.setFocusable(true);
     }
 
     @Override
@@ -152,7 +154,6 @@ public class PainterScreen extends JPanel
 
     @Override
     public void mouseClicked(final MouseEvent e) {
-
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() throws Exception {
@@ -212,6 +213,7 @@ public class PainterScreen extends JPanel
 
     @Override
     public void mouseEntered(final MouseEvent arg0) {
+        requestFocusInWindow();
     }
 
     @Override

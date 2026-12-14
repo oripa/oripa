@@ -18,7 +18,11 @@
  */
 package oripa.gui.presenter.main.logic;
 
+import java.io.IOException;
 import java.lang.invoke.MethodHandles;
+import java.util.Comparator;
+import java.util.Optional;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +30,7 @@ import org.slf4j.LoggerFactory;
 import jakarta.inject.Inject;
 import oripa.application.main.DocFileAccess;
 import oripa.application.main.PaintContextService;
+import oripa.domain.projectprop.Property;
 import oripa.gui.presenter.main.PainterScreenPresenter;
 import oripa.gui.view.main.MainFrameView;
 import oripa.gui.view.main.PainterScreenSetting;
@@ -35,6 +40,9 @@ import oripa.persistence.dao.DataAccessException;
 import oripa.persistence.dao.FileType;
 import oripa.persistence.doc.Doc;
 import oripa.project.Project;
+import oripa.project.ProjectFactory;
+import oripa.project.ProjectHolder;
+import oripa.solution.Solution;
 
 /**
  * @author OUCHI Koji
@@ -53,9 +61,11 @@ public class FileAccessPresentationLogic {
 
     private final PaintContextService paintContextService;
 
+    private final ProjectHolder projectHolder;
+
     private final DocFileAccess dataFileAccess;
 
-    private final Project project;
+    private final ProjectFactory projectFactory;
 
     @Inject
     public FileAccessPresentationLogic(
@@ -64,7 +74,8 @@ public class FileAccessPresentationLogic {
             final PainterScreenPresenter screenPresenter,
             final PainterScreenSetting screenSetting,
             final PaintContextService paintContextService,
-            final Project project,
+            final ProjectHolder projectHolder,
+            final ProjectFactory projectFactory,
             final DocFileAccess dataFileAccess) {
         this.view = view;
         this.childFrameManager = childFrameManager;
@@ -74,7 +85,8 @@ public class FileAccessPresentationLogic {
 
         this.paintContextService = paintContextService;
 
-        this.project = project;
+        this.projectHolder = projectHolder;
+        this.projectFactory = projectFactory;
 
         this.dataFileAccess = dataFileAccess;
 
@@ -92,7 +104,35 @@ public class FileAccessPresentationLogic {
     public String saveFile(final String path, final FileType<Doc> type)
             throws DataAccessException, IllegalArgumentException {
         try {
-            var doc = Doc.forSaving(paintContextService.getCreasePattern(), project.getProperty());
+            var doc = Doc.forSaving(paintContextService.getCreasePattern(), projectHolder.get().getProperty());
+            dataFileAccess.saveFile(doc, path, type);
+
+        } catch (DataAccessException | IllegalArgumentException e) {
+            logger.error("Failed to save", e);
+            view.showSaveFailureErrorMessage(e);
+            throw e;
+        }
+
+        return path;
+
+    }
+
+    /**
+     * Saves file. Shows dialog when error.
+     *
+     * @param path
+     * @param type
+     * @return
+     * @throws DataAccessException
+     * @throws IllegalArgumentException
+     */
+    public String saveProject(final Project project, final FileType<Doc> type)
+            throws DataAccessException, IllegalArgumentException {
+        var paintContext = project.getPaintContext();
+        var path = project.getDataFilePath();
+
+        try {
+            var doc = Doc.forSaving(paintContext.getCreasePattern(), project.getProperty());
             dataFileAccess.saveFile(doc, path, type);
 
         } catch (DataAccessException | IllegalArgumentException e) {
@@ -120,8 +160,9 @@ public class FileAccessPresentationLogic {
             var docOpt = dataFileAccess.loadFile(filePath);
             return docOpt
                     .map(doc -> {
-                        project.setProperty(doc.getProperty());
-                        project.setDataFilePath(filePath);
+                        var project = projectFactory.create(doc.getProperty(), filePath);
+                        var context = project.getPaintContext();
+                        projectHolder.set(project);
 
                         var property = project.getProperty();
                         view.setEstimationResultColors(
@@ -129,17 +170,38 @@ public class FileAccessPresentationLogic {
                                 ColorUtil.convertCodeToColor(property.extractBackColorCode()));
 
                         screenSetting.setGridVisible(false);
+
+                        paintContextService.setPaintContext(context);
                         paintContextService
                                 .setCreasePatternToPaintContext(
                                         doc.getCreasePattern());
+
                         screenPresenter.updateCameraCenter();
                         screenPresenter.clearPaperDomainOfModel();
+
+                        screenPresenter.resetActionState();
                         return filePath;
                     }).orElse(null);
         } catch (DataAccessException | IllegalArgumentException e) {
             logger.error("failed to load", e);
             view.showLoadFailureErrorMessage(e);
-            return project.getDataFilePath();
+            return projectHolder.get().getDataFilePath();
+        }
+    }
+
+    public Optional<Project> loadProject(final String path) {
+        try {
+            var docOpt = dataFileAccess.loadFile(path);
+            return docOpt.map(doc -> {
+                var project = projectFactory.create(doc, path);
+                project.setLoaded(true);
+
+                return project;
+            });
+        } catch (DataAccessException | IllegalArgumentException e) {
+            logger.error("failed to load", e);
+            view.showLoadFailureErrorMessage(e);
+            return Optional.empty();
         }
     }
 
@@ -151,4 +213,26 @@ public class FileAccessPresentationLogic {
 
     }
 
+    public Optional<Solution> loadDirectory(final String directoryPath, final Supplier<Boolean> cancel) {
+        try {
+
+            var paths = dataFileAccess.loadPathsFromDirectory(
+                    directoryPath, Project::projectFileTypeMatch);
+
+            var projects = paths.stream()
+                    .map(path -> projectFactory.create(new Property(), path))
+                    .sorted(Comparator.comparing(Project::getDataFilePath))
+                    .toList();
+
+            var solution = new Solution(directoryPath);
+            projects.stream().forEach(solution::addProject);
+
+            return Optional.of(solution);
+        } catch (IOException | DataAccessException | IllegalArgumentException e) {
+            logger.error("failed to load", e);
+            view.showLoadFailureErrorMessage(e);
+            return Optional.empty();
+        }
+
+    }
 }

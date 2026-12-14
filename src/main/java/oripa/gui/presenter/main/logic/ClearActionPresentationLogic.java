@@ -20,11 +20,13 @@ package oripa.gui.presenter.main.logic;
 
 import jakarta.inject.Inject;
 import oripa.application.main.PaintContextService;
+import oripa.domain.projectprop.Property;
 import oripa.gui.presenter.main.PainterScreenPresenter;
 import oripa.gui.view.main.MainFrameView;
 import oripa.gui.view.main.PainterScreenSetting;
 import oripa.gui.view.util.ChildFrameManager;
-import oripa.project.Project;
+import oripa.project.ProjectFactory;
+import oripa.project.ProjectHolder;
 
 /**
  * @author OUCHI Koji
@@ -39,7 +41,8 @@ public class ClearActionPresentationLogic {
 
     private final ChildFrameManager childFrameManager;
 
-    private final Project project;
+    private final ProjectHolder projectHolder;
+    private final ProjectFactory projectFactory;
 
     private final PaintContextService paintContextService;
 
@@ -49,20 +52,23 @@ public class ClearActionPresentationLogic {
             final PainterScreenPresenter screenPresenter,
             final PainterScreenSetting screenSetting,
             final ChildFrameManager childFrameManager,
-            final Project project,
+            final ProjectHolder projectHolder,
+            final ProjectFactory projectFactory,
             final PaintContextService paintContextService) {
         this.view = view;
         this.screenPresenter = screenPresenter;
         this.screenSetting = screenSetting;
         this.childFrameManager = childFrameManager;
-        this.project = project;
+        this.projectHolder = projectHolder;
+        this.projectFactory = projectFactory;
         this.paintContextService = paintContextService;
     }
 
     public void clearAll() {
-        paintContextService.clearAll();
+        var project = projectFactory.create(new Property(), "");
 
         project.clear();
+        projectHolder.set(project);
         clearViews();
     }
 
@@ -79,7 +85,7 @@ public class ClearActionPresentationLogic {
         paintContextService.clearLines();
 
         // prevents unintentional overwrite to original file.
-        project.clear();
+        projectHolder.get().clear();
 
         clearViews();
     }

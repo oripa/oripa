@@ -1,6 +1,6 @@
 package oripa.gui.presenter.creasepattern;
 
-import oripa.domain.paint.PaintContext;
+import oripa.application.main.PaintContextService;
 
 /**
  * Add this listener to Button object or something for selecting paint action.
@@ -13,25 +13,26 @@ public class MouseActionSetter implements Runnable {
     private final GraphicMouseAction mouseAction;
     private final MouseActionHolder actionHolder;
     private final ScreenUpdater screenUpdater;
-    private final PaintContext context;
+    private final PaintContextService paintContextService;
 
     public MouseActionSetter(final MouseActionHolder anActionHolder,
             final GraphicMouseAction thisMouseAction,
             final ScreenUpdater screenUpdater,
-            final PaintContext aContext) {
+            final PaintContextService paintContextService) {
         actionHolder = anActionHolder;
         mouseAction = thisMouseAction;
         this.screenUpdater = screenUpdater;
-        context = aContext;
+        this.paintContextService = paintContextService;
     }
 
     @Override
     public void run() {
+        var paintContext = paintContextService.getPaintContext();
 
         var currentActionOpt = actionHolder.getMouseAction();
-        currentActionOpt.ifPresent(currentAction -> currentAction.destroy(context));
+        currentActionOpt.ifPresent(currentAction -> currentAction.destroy(paintContext));
 
-        mouseAction.recover(context);
+        mouseAction.recover(paintContext);
 
         actionHolder.setMouseAction(mouseAction);
 

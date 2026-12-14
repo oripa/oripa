@@ -20,6 +20,7 @@ package oripa.gui.presenter.main;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,12 +30,14 @@ import oripa.application.main.PaintContextService;
 import oripa.geom.RectangleDomain;
 import oripa.gui.presenter.main.logic.MainFramePaintMenuListenerFactory;
 import oripa.gui.presenter.main.logic.MainFramePresentationLogic;
+import oripa.gui.presenter.main.logic.SolutionTreePresentationLogic;
 import oripa.gui.presenter.plugin.GraphicMouseActionPlugin;
 import oripa.gui.view.main.MainFrameView;
 import oripa.persistence.dao.FileType;
 import oripa.persistence.doc.Doc;
 import oripa.persistence.doc.DocFileTypes;
 import oripa.project.Project;
+import oripa.project.ProjectHolder;
 
 /**
  * @author OUCHI Koji
@@ -48,27 +51,33 @@ public class MainFramePresenter {
     private final MainFramePresentationLogic presentationLogic;
     private final MainDialogPresenterFactory dialogPresenterFactory;
 
-    private final Project project;
+    private final ProjectHolder projectHolder;
 
     private final PaintContextService paintContextService;
     private final MainFramePaintMenuListenerFactory paintMenuListenerFactory;
+
+    // private Solution solution;
+    private final SolutionTreePresentationLogic solutionTreeLogic;
 
     @Inject
     public MainFramePresenter(
             final MainFrameView view,
             final MainFramePresentationLogic presentationLogic,
+            final SolutionTreePresentationLogic solutionTreLogic,
             final MainDialogPresenterFactory dialogPresenterFactory,
             final MainFramePaintMenuListenerFactory paintMenuListenerFactory,
-            final Project project,
+            final ProjectHolder projectHolder,
             final PaintContextService paintContextService,
             final List<GraphicMouseActionPlugin> plugins) {
 
         this.view = view;
 
         this.presentationLogic = presentationLogic;
+        this.solutionTreeLogic = solutionTreLogic;
+
         this.dialogPresenterFactory = dialogPresenterFactory;
 
-        this.project = project;
+        this.projectHolder = projectHolder;
         this.paintContextService = paintContextService;
 
         this.paintMenuListenerFactory = paintMenuListenerFactory;
@@ -88,13 +97,13 @@ public class MainFramePresenter {
     }
 
     private void addListeners() {
-        view.addOpenButtonListener(() -> {
-            loadFileUsingGUI();
-        });
+        view.addOpenButtonListener(this::loadFileUsingGUI);
+        view.addOpenDirectoryButtonListener(this::loadDirectoryUsingGUI);
 
         addImportActionListener();
 
         view.addSaveButtonListener(() -> {
+            var project = projectHolder.get();
             project.getProjectFileType()
                     .ifPresentOrElse(
                             type -> saveFileToCurrentPath(type),
@@ -146,12 +155,20 @@ public class MainFramePresenter {
 
         addPaintMenuItemsListener();
 
+        view.setSolutionTreeItemDoubleClickListener(nodeData -> {
+            solutionTreeLogic.lazyLoad(nodeData, this::loadProject);
+            afterLoadFile();
+        });
+        view.setSolutionTreeNodeInsertedListener(solutionTreeLogic::insertProject);
+        view.setSolutionTreeNodeRemovedListener(solutionTreeLogic::removeProject);
+
         view.addMRUFileButtonListener(this::loadFile);
         view.addMRUFilesMenuItemUpdateListener(presentationLogic::updateMRUFilesMenuItem);
 
         view.setEstimationResultSaveColorsListener(presentationLogic::setEstimationResultSaveColors);
 
         view.addWindowClosingListener(this::windowClosing);
+
     }
 
     private void addImportActionListener() {
@@ -201,6 +218,7 @@ public class MainFramePresenter {
     }
 
     private void showPropertyDialog() {
+        var project = projectHolder.get();
 
         var presenter = dialogPresenterFactory.createPropertyDialogPresenter(view, project);
 
@@ -284,10 +302,7 @@ public class MainFramePresenter {
      */
     private void afterSaveFile(final String path) {
 
-        if (Project.projectFileTypeMatch(path)) {
-            paintContextService.clearCreasePatternChanged();
-            project.setDataFilePath(path);
-        }
+        solutionTreeLogic.afterSaveFile(path, this::loadProject);
 
         presentationLogic.updateMenu();
         presentationLogic.updateTitleText();
@@ -327,6 +342,29 @@ public class MainFramePresenter {
         }
     }
 
+    private void loadDirectoryUsingGUI(final Supplier<Boolean> cancel) {
+        try {
+            if (solutionTreeLogic.hasSolution()) {
+                saveChangedSolution();
+            }
+
+            presentationLogic.loadDirectoryUsingGUI(cancel).ifPresent(solution -> {
+                solutionTreeLogic.setSolution(solution);
+            });
+        } catch (Exception e) {
+            view.showLoadFailureErrorMessage(e);
+        }
+    }
+
+    private Project loadProject(final String path) {
+        try {
+            return presentationLogic.loadProject(path).orElseThrow();
+        } catch (Exception e) {
+            view.showLoadFailureErrorMessage(e);
+            return null;
+        }
+    }
+
     /**
      * Update UI.
      *
@@ -337,15 +375,31 @@ public class MainFramePresenter {
         presentationLogic.updateMenu();
         presentationLogic.updateTitleText();
         presentationLogic.updateValuePanelFractionDigits();
+
+        presentationLogic.resetMouseActionState();
     }
 
     public void setPaperDomainOfModel(final RectangleDomain domain) {
         presentationLogic.setPaperDomainOfModel(domain);
     }
 
-    private void windowClosing() {
+    private void saveProject(final Project project) {
+        presentationLogic.saveProject(project);
+    }
 
-        if (paintContextService.creasePatternChangeExists()) {
+    private void saveChangedSolution() {
+        var projectsToSave = solutionTreeLogic.getProjectsToSave();
+        if (!projectsToSave.isEmpty() && view.showSaveFilesOnCloseDialog()) {
+            projectsToSave.parallelStream().forEach(this::saveProject);
+        }
+    }
+
+    private void windowClosing() {
+        if (solutionTreeLogic.hasSolution()) {
+            saveChangedSolution();
+        }
+
+        if (!solutionTreeLogic.isCurrentProjectInSolution() && paintContextService.creasePatternChangeExists()) {
             // confirm saving edited opx
             if (view.showSaveOnCloseDialog()) {
 

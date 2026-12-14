@@ -26,7 +26,7 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import jakarta.inject.Singleton;
+import oripa.domain.paint.PaintContext;
 import oripa.domain.projectprop.Property;
 import oripa.domain.projectprop.PropertyHolder;
 import oripa.persistence.dao.FileType;
@@ -39,7 +39,6 @@ import oripa.persistence.doc.DocFileTypes;
  * @author OUCHI Koji
  *
  */
-@Singleton
 public class Project implements PropertyHolder {
 
     private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -50,6 +49,9 @@ public class Project implements PropertyHolder {
     private Property property = new Property();
 
     private String dataFilePath = "";
+    private PaintContext paintContext;
+
+    private boolean loaded = false;
 
     private static final List<FileType<Doc>> projectFileTypes = List.of(
             DocFileTypes.opx(),
@@ -69,9 +71,10 @@ public class Project implements PropertyHolder {
     public Project() {
     }
 
-    public Project(final Property property, final String filePath) {
+    public Project(final Property property, final String filePath, final PaintContext paintContext) {
         setProperty(property);
         dataFilePath = filePath;
+        this.paintContext = paintContext;
     }
 
     public void clear() {
@@ -114,6 +117,14 @@ public class Project implements PropertyHolder {
         return projectFileTypeMatch(dataFilePath);
     }
 
+    public PaintContext getPaintContext() {
+        return paintContext;
+    }
+
+    public void setPaintContext(final PaintContext paintContext) {
+        this.paintContext = paintContext;
+    }
+
     /**
      * @return property
      */
@@ -129,6 +140,19 @@ public class Project implements PropertyHolder {
     @Override
     public void setProperty(final Property property) {
         this.property = property;
+    }
+
+    public boolean isLoaded() {
+        return loaded;
+    }
+
+    public void setLoaded(final boolean loaded) {
+        this.loaded = loaded;
+    }
+
+    @Override
+    public String toString() {
+        return "@" + dataFilePath;
     }
 
 }

@@ -25,6 +25,9 @@ import java.util.NavigableMap;
 import java.util.NavigableSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
 
 /**
  * @author OUCHI Koji
@@ -136,4 +139,26 @@ public class CollectionUtil {
             final T from, final T to) {
         return set.subSet(from, true, to, true);
     }
+
+    public static <T> int indexWhere(final List<T> list, final Predicate<? super T> predicate) {
+        return IntStream.range(0, list.size())
+                .filter(i -> predicate.test(list.get(i)))
+                .findFirst()
+                .orElse(-1);
+    }
+
+    public static <T, R> int indexByProperty(final List<T> list, final T target,
+            final Function<? super T, ? super R> propertyGetter) {
+        return IntStream.range(0, list.size())
+                .filter(i -> propertyGetter.apply(list.get(i)).equals(propertyGetter.apply(target)))
+                .findFirst()
+                .orElse(-1);
+    }
+
+    public static <T, R> boolean containsByProperty(final List<T> list, final T target,
+            final Function<? super T, ? super R> propertyGetter) {
+        return list.stream()
+                .anyMatch((v) -> propertyGetter.apply(v).equals(propertyGetter.apply(target)));
+    }
+
 }

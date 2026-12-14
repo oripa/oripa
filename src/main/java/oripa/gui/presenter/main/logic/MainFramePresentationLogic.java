@@ -21,6 +21,8 @@ package oripa.gui.presenter.main.logic;
 import java.awt.Color;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,9 +38,11 @@ import oripa.gui.view.util.ColorUtil;
 import oripa.persistence.dao.FileType;
 import oripa.persistence.doc.Doc;
 import oripa.project.Project;
+import oripa.project.ProjectHolder;
 import oripa.resource.ResourceHolder;
 import oripa.resource.ResourceKey;
 import oripa.resource.StringID;
+import oripa.solution.Solution;
 
 /**
  * @author OUCHI Koji
@@ -57,7 +61,7 @@ public class MainFramePresentationLogic {
     private final ClearActionPresentationLogic clearActionPresentationLogic;
     private final IniFileAccessPresentationLogic iniFileAccessPresentationLogic;
 
-    private final Project project;
+    private final ProjectHolder projectHolder;
 
     private final FileHistory fileHistory;
 
@@ -72,7 +76,7 @@ public class MainFramePresentationLogic {
             final ClearActionPresentationLogic clearActionPresentationLogic,
             final UndoRedoPresentationLogic undoRedoPresentationLogic,
             final IniFileAccessPresentationLogic iniFileAccessPresentationLogic,
-            final Project project,
+            final ProjectHolder projectHolder,
             final FileHistory fileHistory,
             final ResourceHolder resourceHolder) {
 
@@ -82,7 +86,7 @@ public class MainFramePresentationLogic {
         this.clearActionPresentationLogic = clearActionPresentationLogic;
         this.iniFileAccessPresentationLogic = iniFileAccessPresentationLogic;
 
-        this.project = project;
+        this.projectHolder = projectHolder;
 
         this.fileHistory = fileHistory;
 
@@ -156,6 +160,8 @@ public class MainFramePresentationLogic {
     }
 
     private String getTitleText() {
+        var project = projectHolder.get();
+
         var defaultFileName = resourceHolder.getString(ResourceKey.DEFAULT, StringID.Default.FILE_NAME_ID);
         var fileName = project.getDataFileName().orElse(defaultFileName);
 
@@ -168,6 +174,8 @@ public class MainFramePresentationLogic {
      *
      */
     public void updateMenu() {
+        var project = projectHolder.get();
+
         var filePath = project.getDataFilePath();
 
         if (!project.isProjectFile()) {
@@ -207,6 +215,10 @@ public class MainFramePresentationLogic {
         return mainFrameFilePresentationLogic.saveFileUsingGUI(types);
     }
 
+    public String saveProject(final Project project) {
+        return mainFrameFilePresentationLogic.saveProject(project);
+    }
+
     /**
      * Open Save File As Dialogue for specific file types {@code type}. Runs a
      * model check before saving.
@@ -222,6 +234,10 @@ public class MainFramePresentationLogic {
         mainFrameFilePresentationLogic.loadFileUsingGUI();
     }
 
+    public Optional<Solution> loadDirectoryUsingGUI(final Supplier<Boolean> cancel) {
+        return mainFrameFilePresentationLogic.loadDirectoryUsingGUI(cancel);
+    }
+
     /**
      * This method tries to read data from the path.
      *
@@ -232,15 +248,28 @@ public class MainFramePresentationLogic {
         return mainFrameFilePresentationLogic.loadFile(filePath);
     }
 
+    public Optional<Project> loadProject(final String path) {
+        return mainFrameFilePresentationLogic.loadProject(path);
+    }
+
+    public Optional<Solution> loadDirectory(final String directoryPath, final Supplier<Boolean> cancel) {
+        return mainFrameFilePresentationLogic.loadDirectory(directoryPath, cancel);
+    }
+
     public void importFileUsingGUI(final Runnable importStateAction) {
         mainFrameFilePresentationLogic.importFileUsingGUI();
         importStateAction.run();
     }
 
     public void setEstimationResultSaveColors(final Color front, final Color back) {
+        var project = projectHolder.get();
+
         var property = project.getProperty();
         property.putFrontColorCode(ColorUtil.convertColorToCode(front));
         property.putBackColorCode(ColorUtil.convertColorToCode(back));
     }
 
+    public void resetMouseActionState() {
+        screenPresenter.resetActionState();
+    }
 }

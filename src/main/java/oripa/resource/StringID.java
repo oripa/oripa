@@ -15,6 +15,7 @@ public class StringID {
         public static final String NEW_ID = "New";
         public static final String CLEAR_ID = "Clear";
         public static final String OPEN_ID = "Open";
+        public static final String OPEN_DIRECTORY_ID = "Open Directory";
         public static final String SAVE_ID = "Save";
         public static final String SAVE_AS_ID = "SaveAs";
         public static final String SAVE_AS_IMAGE_ID = "SaveAsImage";
@@ -68,8 +69,12 @@ public class StringID {
         public static final String CIRCLE_COPY_TITLE_ID = "Warning_CCTitle";
         public static final String SAVE_TITLE_ID = "Warning_SaveTitle";
         public static final String FAILED_TITLE_ID = "UI_FailedTitle";
+
         public static final String SAVE_ON_CLOSE_TITLE_ID = "Warning_SaveOnCloseTitle";
         public static final String SAVE_ON_CLOSE_MESSAGE_ID = "Warning_SaveOnCloseMessage";
+        public static final String SAVE_FILES_ON_CLOSE_TITLE_ID = "Warning_SaveFilesOnCloseTitle";
+        public static final String SAVE_FILES_ON_CLOSE_MESSAGE_ID = "Warning_SaveFilesOnCloseMessage";
+
         public static final String MODEL_BUILD_FAILURE_TITLE_ID = "Warning_ModelBuildFailureTitle";
         public static final String MODEL_BUILD_FAILURE_MESSAGE_ID = "Warning_ModelBuildFailureMessage";
         public static final String LOCAL_FLAT_FOLDABILITY_TITLE_ID = "Warning_LocalFlatFoldabilityTitle";
@@ -84,6 +89,9 @@ public class StringID {
         public static final String FOLD_ALGORITHM_TITLE_ID = "Info_FoldAlgorithmTitle";
         public static final String NOW_FOLDING_TITLE_ID = "Info_NowFoldingTitle";
         public static final String NOW_FOLDING_ID = "Info_NowFolding";
+
+        public static final String NOW_OPENING_TITLE_ID = "Info_NowOpeningTitle";
+        public static final String NOW_OPENING_ID = "Info_NowOpening";
 
         public static final String NOW_COMPUITNG_TITLE_ID = "Info_NowComputingTitle";
         public static final String NOW_COMPUITNG_ID = "Info_NowComputing";

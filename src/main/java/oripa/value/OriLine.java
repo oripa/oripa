@@ -20,6 +20,7 @@
 package oripa.value;
 
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import oripa.geom.Segment;
@@ -36,21 +37,29 @@ public class OriLine extends Segment implements Comparable<OriLine> {
 
     public enum Type {
 
-        AUX(TYPE_AUX),
-        CUT(TYPE_CUT),
-        MOUNTAIN(TYPE_MOUNTAIN),
-        VALLEY(TYPE_VALLEY),
-        CUT_MODEL(TYPE_CUT_MODEL),
-        UNASSIGNED(TYPE_UNASSIGNED);
+        AUX(TYPE_AUX, "Aux"),
+        CUT(TYPE_CUT, "Cut"),
+        MOUNTAIN(TYPE_MOUNTAIN, "Mountain"),
+        VALLEY(TYPE_VALLEY, "Valley"),
+        CUT_MODEL(TYPE_CUT_MODEL, "Cut Model"),
+        UNASSIGNED(TYPE_UNASSIGNED, "Unassigned");
 
         private final int val;
+        private final String name;
 
-        Type(final int val) {
+        Type(final int val, final String name) {
             this.val = val;
+            this.name = name;
         }
 
         public int toInt() {
             return val;
+        }
+
+        public static Optional<Type> fromString(final String s) {
+            return Stream.of(values())
+                    .filter(type -> type.toString().equals(s))
+                    .findFirst();
         }
 
         public static Type fromInt(final int val) throws IllegalArgumentException {
@@ -70,6 +79,11 @@ public class OriLine extends Segment implements Comparable<OriLine> {
 
             default -> throw new IllegalArgumentException();
             };
+        }
+
+        @Override
+        public String toString() {
+            return name;
         }
     }
 

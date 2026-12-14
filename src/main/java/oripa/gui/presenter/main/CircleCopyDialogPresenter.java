@@ -18,6 +18,7 @@
  */
 package oripa.gui.presenter.main;
 
+import oripa.application.main.PaintContextService;
 import oripa.domain.paint.CircleCopyParameter;
 import oripa.domain.paint.PaintContext;
 import oripa.domain.paint.circlecopy.CircleCopyCommand;
@@ -32,16 +33,16 @@ import oripa.util.Command;
 public class CircleCopyDialogPresenter {
 
     private final CircleCopyDialogView view;
-    private final PaintContext paintContext;
+    private final PaintContextService paintContextService;
     private final ViewScreenUpdater screenUpdater;
 
     public CircleCopyDialogPresenter(
             final CircleCopyDialogView view,
-            final PaintContext paintContext,
+            final PaintContextService paintContextService,
             final ViewScreenUpdater screenUpdater) {
 
         this.view = view;
-        this.paintContext = paintContext;
+        this.paintContextService = paintContextService;
         this.screenUpdater = screenUpdater;
 
         setParameterToView();
@@ -49,8 +50,12 @@ public class CircleCopyDialogPresenter {
         view.setOKButtonListener(this::doCircleCopy);
     }
 
+    private PaintContext getPaintContext() {
+        return paintContextService.getPaintContext();
+    }
+
     private void setParameterToView() {
-        var parameter = paintContext.getCircleCopyParameter();
+        var parameter = getPaintContext().getCircleCopyParameter();
 
         if (parameter == null) {
             return;
@@ -71,6 +76,8 @@ public class CircleCopyDialogPresenter {
             view.showWrongCopyCountMessage();
             return false;
         }
+
+        var paintContext = getPaintContext();
 
         paintContext.setCircleCopyParameter(parameter);
 

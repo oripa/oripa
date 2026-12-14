@@ -45,6 +45,7 @@ public class FoldedModelFileAccessServiceFactory {
         return new FileAccessService<FoldedModelEntity>(
                 new FileDAO<>(
                         selectorFactory.create(isFaceOrderFlipped, fileFactory),
-                        fileFactory));
+                        fileFactory),
+                fileFactory);
     }
 }

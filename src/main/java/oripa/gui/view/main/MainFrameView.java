@@ -21,8 +21,10 @@ package oripa.gui.view.main;
 import java.awt.Color;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import oripa.gui.view.FrameView;
+import oripa.project.Project;
 
 /**
  * @author OUCHI Koji
@@ -40,6 +42,8 @@ public interface MainFrameView extends FrameView {
     void addClearButtonListener(Runnable listener);
 
     void addOpenButtonListener(Runnable listener);
+
+    void addOpenDirectoryButtonListener(Consumer<Supplier<Boolean>> listener);
 
     void addImportButtonListener(Runnable listener);
 
@@ -108,6 +112,17 @@ public interface MainFrameView extends FrameView {
     void addWindowClosingListener(Runnable listener);
 
     // --------------------------------------------------------
+    // solution tree
+
+    SolutionTreeView<Project> getSolutionTreeView();
+
+    void setSolutionTreeItemDoubleClickListener(Consumer<TreeNodeData<Project>> listener);
+
+    void setSolutionTreeNodeRemovedListener(Consumer<Integer> listener);
+
+    void setSolutionTreeNodeInsertedListener(BiConsumer<Project, Integer> listener);
+
+    // --------------------------------------------------------
 
     void setMRUFilesMenuItem(int index, String path);
 
@@ -134,6 +149,12 @@ public interface MainFrameView extends FrameView {
      * @return true if yes button is selected.
      */
     boolean showSaveOnCloseDialog();
+
+    /**
+     *
+     * @return true if yes button is selected.
+     */
+    boolean showSaveFilesOnCloseDialog();
 
     void showLoadFailureErrorMessage(Exception e);
 

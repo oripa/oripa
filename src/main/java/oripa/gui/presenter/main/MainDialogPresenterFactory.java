@@ -20,7 +20,7 @@ package oripa.gui.presenter.main;
 
 import jakarta.inject.Inject;
 import oripa.application.FileSelectionService;
-import oripa.domain.paint.PaintContext;
+import oripa.application.main.PaintContextService;
 import oripa.domain.projectprop.PropertyHolder;
 import oripa.gui.view.FrameView;
 import oripa.gui.view.ViewScreenUpdater;
@@ -37,21 +37,21 @@ public class MainDialogPresenterFactory {
     private final DocFileSelectionPresenterFactory fileSelectionPresenterFactory;
 
     private final ViewScreenUpdater viewScreenUpdater;
-    private final PaintContext paintContext;
+    private final PaintContextService paintContextService;
 
     @Inject
     public MainDialogPresenterFactory(
             final ViewScreenUpdater viewScreenUpdater,
             final MainFrameDialogFactory dialogFactory,
             final DocFileSelectionPresenterFactory fileSelectionPresenterFactory,
-            final PaintContext paintContext) {
+            final PaintContextService paintContextService) {
 
         this.viewScreenUpdater = viewScreenUpdater;
         this.dialogFactory = dialogFactory;
 
         this.fileSelectionPresenterFactory = fileSelectionPresenterFactory;
 
-        this.paintContext = paintContext;
+        this.paintContextService = paintContextService;
     }
 
     public ArrayCopyDialogPresenter createArrayCopyDialogPresenter(
@@ -60,7 +60,7 @@ public class MainDialogPresenterFactory {
 
         return new ArrayCopyDialogPresenter(
                 dialog,
-                paintContext,
+                paintContextService,
                 viewScreenUpdater);
     }
 
@@ -70,7 +70,7 @@ public class MainDialogPresenterFactory {
 
         return new CircleCopyDialogPresenter(
                 dialog,
-                paintContext,
+                paintContextService,
                 viewScreenUpdater);
     }
 

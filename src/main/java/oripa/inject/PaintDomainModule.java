@@ -19,13 +19,9 @@
 package oripa.inject;
 
 import com.google.inject.AbstractModule;
-import com.google.inject.Provides;
 
-import jakarta.inject.Singleton;
 import oripa.domain.cutmodel.CutModelOutlinesHolder;
 import oripa.domain.cutmodel.DefaultCutModelOutlinesHolder;
-import oripa.domain.paint.PaintContext;
-import oripa.domain.paint.PaintContextFactory;
 import oripa.domain.paint.byvalue.ByValueContext;
 import oripa.domain.paint.byvalue.ByValueContextImpl;
 import oripa.domain.paint.copypaste.SelectionOriginHolder;
@@ -45,9 +41,4 @@ public class PaintDomainModule extends AbstractModule {
         bind(CutModelOutlinesHolder.class).to(DefaultCutModelOutlinesHolder.class);
     }
 
-    @Provides
-    @Singleton
-    PaintContext getPaintContext() {
-        return new PaintContextFactory().createContext();
-    }
 }

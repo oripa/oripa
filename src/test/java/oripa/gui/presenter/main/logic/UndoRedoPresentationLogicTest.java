@@ -29,6 +29,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import oripa.application.main.PaintContextService;
 import oripa.domain.paint.PaintContext;
 import oripa.gui.presenter.creasepattern.GraphicMouseAction;
 import oripa.gui.presenter.creasepattern.MouseActionHolder;
@@ -51,7 +52,7 @@ class UndoRedoPresentationLogicTest {
     MouseActionHolder mouseActionHolder;
 
     @Mock
-    PaintContext paintContext;
+    PaintContextService paintContextService;
 
     @Nested
     class TestUndo {
@@ -61,6 +62,9 @@ class UndoRedoPresentationLogicTest {
 
             GraphicMouseAction action = mock();
             when(mouseActionHolder.getMouseAction()).thenReturn(Optional.of(action));
+
+            PaintContext paintContext = mock();
+            when(paintContextService.getPaintContext()).thenReturn(paintContext);
 
             presentationLogic.undo();
 
@@ -79,6 +83,8 @@ class UndoRedoPresentationLogicTest {
             GraphicMouseAction action = mock();
             when(mouseActionHolder.getMouseAction()).thenReturn(Optional.of(action));
 
+            PaintContext paintContext = mock();
+            when(paintContextService.getPaintContext()).thenReturn(paintContext);
             presentationLogic.redo();
 
             verify(action).redo(paintContext);

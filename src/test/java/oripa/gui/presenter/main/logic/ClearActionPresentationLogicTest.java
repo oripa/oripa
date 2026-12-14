@@ -18,6 +18,7 @@
  */
 package oripa.gui.presenter.main.logic;
 
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import org.junit.jupiter.api.Nested;
@@ -29,12 +30,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import oripa.application.main.PaintContextService;
 import oripa.domain.cutmodel.CutModelOutlinesHolder;
-import oripa.domain.paint.PaintContext;
+import oripa.domain.projectprop.Property;
 import oripa.gui.presenter.main.PainterScreenPresenter;
 import oripa.gui.view.main.MainFrameView;
 import oripa.gui.view.main.PainterScreenSetting;
 import oripa.gui.view.util.ChildFrameManager;
 import oripa.project.Project;
+import oripa.project.ProjectFactory;
+import oripa.project.ProjectHolder;
 
 /**
  * @author OUCHI Koji
@@ -58,10 +61,10 @@ class ClearActionPresentationLogicTest {
     ChildFrameManager childFrameManager;
 
     @Mock
-    Project project;
+    ProjectHolder projectHolder;
 
     @Mock
-    PaintContext paintContext;
+    ProjectFactory projectFactory;
 
     @Mock
     CutModelOutlinesHolder cutModelOutlinesHolder;
@@ -73,10 +76,12 @@ class ClearActionPresentationLogicTest {
     class TestClear {
         @Test
         void clearAll() {
+            Project project = mock();
+            when(projectFactory.create(any(Property.class), any(String.class))).thenReturn(project);
 
             presentationLogic.clearAll();
 
-            verify(paintContextService).clearAll();
+            verify(projectHolder).set(project);
             verify(project).clear();
 
             verify(screenSetting).setGridVisible(true);
@@ -89,6 +94,9 @@ class ClearActionPresentationLogicTest {
 
         @Test
         void clearCreasePattern() {
+
+            Project project = mock();
+            when(projectHolder.get()).thenReturn(project);
 
             presentationLogic.clearLines();
 

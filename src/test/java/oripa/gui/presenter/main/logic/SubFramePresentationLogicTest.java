@@ -30,6 +30,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import oripa.application.main.PaintContextService;
 import oripa.domain.paint.PaintContext;
 import oripa.gui.presenter.estimation.EstimationResultFramePresenter;
 import oripa.gui.presenter.foldability.FoldabilityCheckFramePresenter;
@@ -68,7 +69,7 @@ public class SubFramePresentationLogicTest {
     ModelComputationFacadeFactory modelComputationFacadeFactory;
 
     @Mock
-    PaintContext paintContext;
+    PaintContextService paintContextService;
 
     @Nested
     class TestShowCheckerWindow {
@@ -98,8 +99,10 @@ public class SubFramePresentationLogicTest {
         FoldabilityCheckFrameView foldabilityFrame = mock();
         when(subFrameFactory.createFoldabilityFrame(any())).thenReturn(foldabilityFrame);
 
+        PaintContext paintContext = mock();
         when(paintContext.getCreasePattern()).thenReturn(mock());
         when(paintContext.getPointEps()).thenReturn(0.1);
+        when(paintContextService.getPaintContext()).thenReturn(paintContext);
 
         return foldabilityFrame;
     }
@@ -222,8 +225,10 @@ public class SubFramePresentationLogicTest {
                 final boolean globallyFlatFoldable) {
             when(view.getComputationType()).thenReturn("type");
 
-            when(paintContext.getPointEps()).thenReturn(0.1);
-            when(paintContext.getCreasePattern()).thenReturn(mock());
+            PaintContext paintContext = mock();
+            // when(paintContext.getPointEps()).thenReturn(0.1);
+            // when(paintContext.getCreasePattern()).thenReturn(mock());
+            when(paintContextService.getPaintContext()).thenReturn(paintContext);
 
             ComputationResult computationResult = mock();
 

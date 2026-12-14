@@ -22,6 +22,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import java.awt.Color;
+import java.io.File;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -39,13 +40,16 @@ import oripa.application.main.PaintContextService;
 import oripa.gui.bind.state.BindingObjectFactoryFacade;
 import oripa.gui.presenter.main.logic.MainFramePaintMenuListenerFactory;
 import oripa.gui.presenter.main.logic.MainFramePresentationLogic;
+import oripa.gui.presenter.main.logic.SolutionTreePresentationLogic;
 import oripa.gui.presenter.plugin.GraphicMouseActionPlugin;
 import oripa.gui.view.main.MainFrameView;
 import oripa.persistence.dao.FileType;
 import oripa.persistence.doc.Doc;
 import oripa.persistence.doc.DocFileTypes;
 import oripa.project.Project;
+import oripa.project.ProjectHolder;
 import oripa.resource.ResourceKey;
+import oripa.solution.Solution;
 
 /**
  * @author OUCHI Koji
@@ -67,13 +71,19 @@ class MainFramePresenterTest {
     BindingObjectFactoryFacade bindingFactory;
 
     @Mock
-    Project project;
+    ProjectHolder projectHolder;
 
     @Mock
     PaintContextService paintContextService;
 
     @Mock
     MainFramePaintMenuListenerFactory paintMenuListenerFactory;
+
+    @Mock
+    Solution solution;
+
+    @Mock
+    SolutionTreePresentationLogic solutionTreeLogic;
 
     @Mock
     List<GraphicMouseActionPlugin> plugins;
@@ -201,6 +211,8 @@ class MainFramePresenterTest {
 
                 @Test
                 void propertyDialogShouldBeShown() {
+                    Project project = mock();
+                    when(projectHolder.get()).thenReturn(project);
 
                     PropertyDialogPresenter dialogPresenter = mock();
                     when(dialogPresenterFactory.createPropertyDialogPresenter(view, project))
@@ -386,6 +398,27 @@ class MainFramePresenterTest {
 
                 }
 
+                @Test
+                void saveProjectsAndSaveIniWhenCPChanged() {
+
+                    Project projectToSave = mock();
+
+                    when(view.showSaveFilesOnCloseDialog()).thenReturn(true);
+
+                    when(solutionTreeLogic.hasSolution()).thenReturn(true);
+                    when(solutionTreeLogic.getProjectsToSave()).thenReturn(List.of(projectToSave));
+                    when(solutionTreeLogic.isCurrentProjectInSolution()).thenReturn(true);
+
+                    construct();
+
+                    verify(view).addWindowClosingListener(listenerCaptor.capture());
+                    listenerCaptor.getValue().run();
+
+                    verify(presentationLogic).saveProject(projectToSave);
+                    verify(presentationLogic).saveIniFile();
+
+                }
+
             }
 
             @Nested
@@ -434,7 +467,11 @@ class MainFramePresenterTest {
 
                     try (var projectStatic = mockStatic(Project.class)) {
 
-                        String path = "path";
+                        Project project = mock();
+                        when(projectHolder.get()).thenReturn(project);
+
+                        String path = "parent" + File.pathSeparator + "path";
+
                         FileType<Doc> fileType = mock();
                         when(project.getProjectFileType()).thenReturn(Optional.of(fileType));
                         projectStatic.when(() -> Project.projectFileTypeMatch(path)).thenReturn(true);
@@ -444,7 +481,6 @@ class MainFramePresenterTest {
                         construct();
 
                         verify(view).addSaveButtonListener(listenerCaptor.capture());
-
                         listenerCaptor.getValue().run();
 
                         // verify before save
@@ -464,7 +500,10 @@ class MainFramePresenterTest {
 
                     try (var projectStatic = mockStatic(Project.class)) {
 
-                        String path = "path";
+                        String path = "parent/path";
+
+                        Project project = mock();
+                        when(projectHolder.get()).thenReturn(project);
 
                         when(project.getProjectFileType()).thenReturn(Optional.empty());
                         projectStatic.when(() -> Project.projectFileTypeMatch(path)).thenReturn(false);
@@ -500,7 +539,8 @@ class MainFramePresenterTest {
                 void succeeds() {
 
                     try (var projectStatic = mockStatic(Project.class)) {
-                        String path = "path";
+
+                        String path = "parent" + File.pathSeparator + "path";
 
                         projectStatic.when(() -> Project.projectFileTypeMatch(path)).thenReturn(true);
 
@@ -509,7 +549,6 @@ class MainFramePresenterTest {
                         construct();
 
                         verify(view).addSaveAsButtonListener(listenerCaptor.capture());
-
                         listenerCaptor.getValue().run();
 
                         // verify before save
@@ -521,7 +560,6 @@ class MainFramePresenterTest {
                         verifyAfterSave(true, path);
                     }
                 }
-
             }
 
             void verifyBeforeSave() {
@@ -531,10 +569,7 @@ class MainFramePresenterTest {
             void verifyAfterSave(
                     final boolean projectFileTypeMatch,
                     final String path) {
-                if (projectFileTypeMatch) {
-                    verify(paintContextService).clearCreasePatternChanged();
-                    verify(project).setDataFilePath(path);
-                }
+                verify(solutionTreeLogic).afterSaveFile(eq(path), any());
                 verify(presentationLogic).updateMenu();
                 verify(presentationLogic, atLeastOnce()).updateTitleText();
 
@@ -659,9 +694,10 @@ class MainFramePresenterTest {
             void verifyNoCallsAfterExport(
                     final boolean projectFileTypeMatch,
                     final String path) {
+
                 if (projectFileTypeMatch) {
                     verify(paintContextService, never()).clearCreasePatternChanged();
-                    verify(project, never()).setDataFilePath(path);
+                    verify(projectHolder, never()).set(any());
                 }
                 verify(presentationLogic, never()).updateMenu();
                 verify(presentationLogic).updateTitleText();
@@ -735,9 +771,10 @@ class MainFramePresenterTest {
         return new MainFramePresenter(
                 view,
                 presentationLogic,
+                solutionTreeLogic,
                 dialogPresenterFactory,
                 paintMenuListenerFactory,
-                project,
+                projectHolder,
                 paintContextService,
                 plugins);
     }

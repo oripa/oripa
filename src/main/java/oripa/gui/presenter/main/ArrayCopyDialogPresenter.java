@@ -18,6 +18,7 @@
  */
 package oripa.gui.presenter.main;
 
+import oripa.application.main.PaintContextService;
 import oripa.domain.paint.ArrayCopyParameter;
 import oripa.domain.paint.PaintContext;
 import oripa.domain.paint.arraycopy.ArrayCopyCommand;
@@ -32,15 +33,15 @@ import oripa.util.Command;
 public class ArrayCopyDialogPresenter {
 
     private final ArrayCopyDialogView view;
-    private final PaintContext paintContext;
+    private final PaintContextService paintContextService;
     private final ViewScreenUpdater screenUpdater;
 
     public ArrayCopyDialogPresenter(final ArrayCopyDialogView view,
-            final PaintContext paintContext,
+            final PaintContextService paintContextService,
             final ViewScreenUpdater screenUpdater) {
 
         this.view = view;
-        this.paintContext = paintContext;
+        this.paintContextService = paintContextService;
         this.screenUpdater = screenUpdater;
 
         setParameterToView();
@@ -48,7 +49,13 @@ public class ArrayCopyDialogPresenter {
         view.setOKButtonListener(this::doArrayCopy);
     }
 
+    private PaintContext getPaintContext() {
+        return paintContextService.getPaintContext();
+    }
+
     private void setParameterToView() {
+        var paintContext = getPaintContext();
+
         var parameter = paintContext.getArrayCopyParameter();
 
         if (parameter == null) {
@@ -74,6 +81,8 @@ public class ArrayCopyDialogPresenter {
             view.showWrongInputMessage();
             return false;
         }
+
+        var paintContext = getPaintContext();
 
         paintContext.setArrayCopyParameter(
                 new ArrayCopyParameter(shouldFillUp, rowCount, columnCount, intervalX, intervalY));

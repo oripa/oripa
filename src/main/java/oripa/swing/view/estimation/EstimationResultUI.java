@@ -211,7 +211,7 @@ public class EstimationResultUI extends JPanel implements EstimationResultUIView
 
         filterSelectionMap = new HashMap<>();
 
-        var worker = new SimpleModalWorker(dialog, () -> {
+        var worker = new SimpleModalWorker(dialog, (cancel) -> {
             subfaceToOverlapRelationIndices = filterInitializationListener.apply(foldedModel);
             subfaceToOverlapRelationIndices.forEach((s, orders) -> filterSelectionMap.put(s, 0));
         }, (e) -> showErrorMessage(e));
@@ -594,7 +594,7 @@ public class EstimationResultUI extends JPanel implements EstimationResultUIView
 
         var dialog = new DialogWhileComputing(frame, resourceHolder);
 
-        var worker = new SimpleModalWorker(dialog, () -> {
+        var worker = new SimpleModalWorker(dialog, (cancel) -> {
             exportListener.run();
         }, (e) -> showErrorMessage(e));
 

@@ -41,6 +41,11 @@ public class InformationStringResource_en extends ListResourceBundle {
             { StringID.Information.NOW_FOLDING_ID,
                     "Please wait." },
 
+            { StringID.Information.NOW_OPENING_TITLE_ID,
+                    "Now opening..." },
+            { StringID.Information.NOW_OPENING_ID,
+                    "Please wait." },
+
             { StringID.Information.NOW_COMPUITNG_TITLE_ID,
                     "Now computing..." },
             { StringID.Information.NOW_COMPUITNG_ID,

@@ -24,7 +24,6 @@ import static org.mockito.Mockito.*;
 import java.awt.Color;
 import java.io.IOException;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.BiConsumer;
 
 import org.junit.jupiter.api.Nested;
@@ -47,6 +46,7 @@ import oripa.gui.view.ViewScreenUpdater;
 import oripa.gui.view.main.MainFrameView;
 import oripa.persistence.dao.FileType;
 import oripa.project.Project;
+import oripa.project.ProjectHolder;
 import oripa.resource.ResourceHolder;
 import oripa.resource.ResourceKey;
 import oripa.resource.StringID;
@@ -93,7 +93,7 @@ class MainFramePresentationLogicTest {
     BindingObjectFactoryFacade bindingFactory;
 
     @Mock
-    Project project;
+    ProjectHolder projectHolder;
 
     @Mock
     PaintContext paintContext;
@@ -153,7 +153,7 @@ class MainFramePresentationLogicTest {
         void succeeds() {
 
             when(resourceHolder.getString(ResourceKey.DEFAULT, StringID.Default.FILE_NAME_ID)).thenReturn("default");
-            when(project.getDataFileName()).thenReturn(Optional.empty());
+            when(projectHolder.get()).thenReturn(new Project(null, "", null));
 
             presentationLogic.clearAll();
 
@@ -168,7 +168,7 @@ class MainFramePresentationLogicTest {
         void succeeds() {
 
             when(resourceHolder.getString(ResourceKey.DEFAULT, StringID.Default.FILE_NAME_ID)).thenReturn("default");
-            when(project.getDataFileName()).thenReturn(Optional.empty());
+            when(projectHolder.get()).thenReturn(new Project(null, "", null));
 
             presentationLogic.clearCreasePattern();
 
@@ -179,7 +179,7 @@ class MainFramePresentationLogicTest {
 
     void verifyUpdateTitleText(final String dataFileName) {
         verify(resourceHolder).getString(ResourceKey.DEFAULT, StringID.Default.FILE_NAME_ID);
-        verify(project).getDataFileName();
+        verify(projectHolder).get();
         verify(view).setFileNameToTitle(dataFileName);
     }
 
@@ -187,8 +187,10 @@ class MainFramePresentationLogicTest {
     class TestUpdateMenu {
         @Test
         void menuShouldBeUpdatedWhenProjectIsProjectFile() {
+            Project project = mock();
             when(project.getDataFilePath()).thenReturn("path");
             when(project.isProjectFile()).thenReturn(true);
+            when(projectHolder.get()).thenReturn(project);
 
             presentationLogic.updateMenu();
 
@@ -199,8 +201,11 @@ class MainFramePresentationLogicTest {
 
         @Test
         void menuShouldNotBeUpdatedWhenProjectIsNotProjectFile() {
+            Project project = mock();
             when(project.getDataFilePath()).thenReturn("path");
             when(project.isProjectFile()).thenReturn(false);
+
+            when(projectHolder.get()).thenReturn(project);
 
             presentationLogic.updateMenu();
 
@@ -352,9 +357,11 @@ class MainFramePresentationLogicTest {
 
         @Test
         void putColorCodeLogicShouldBeCalled() {
-
+            Project project = mock();
             Property property = mock();
             when(project.getProperty()).thenReturn(property);
+
+            when(projectHolder.get()).thenReturn(project);
 
             Color front = mock();
             Color back = mock();

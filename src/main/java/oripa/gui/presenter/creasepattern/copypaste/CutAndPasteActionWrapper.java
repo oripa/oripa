@@ -48,6 +48,11 @@ public class CutAndPasteActionWrapper extends CopyAndPasteAction {
     protected void recoverImpl(final PaintContext context) {
         super.recoverImpl(context);
 
+        if (context.countSelectedLines() == 0) {
+            statePopper.run();
+            return;
+        }
+
         context.creasePatternUndo().pushUndoInfo();
         Painter painter = context.getPainter();
         painter.removeSelectedLines();

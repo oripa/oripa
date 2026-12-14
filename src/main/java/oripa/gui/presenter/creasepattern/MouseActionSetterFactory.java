@@ -19,7 +19,7 @@
 package oripa.gui.presenter.creasepattern;
 
 import jakarta.inject.Inject;
-import oripa.domain.paint.PaintContext;
+import oripa.application.main.PaintContextService;
 
 /**
  * @author OUCHI Koji
@@ -28,7 +28,7 @@ import oripa.domain.paint.PaintContext;
 public class MouseActionSetterFactory {
     private final MouseActionHolder actionHolder;
     private final ScreenUpdater screenUpdater;
-    private final PaintContext context;
+    private final PaintContextService paintContextService;
 
     /**
      * Constructor
@@ -37,13 +37,14 @@ public class MouseActionSetterFactory {
     public MouseActionSetterFactory(
             final MouseActionHolder actionHolder,
             final ScreenUpdater screenUpdater,
-            final PaintContext context) {
+            final PaintContextService paintContextService) {
         this.actionHolder = actionHolder;
         this.screenUpdater = screenUpdater;
-        this.context = context;
+        this.paintContextService = paintContextService;
     }
 
     public MouseActionSetter create(final GraphicMouseAction mouseAction) {
-        return new MouseActionSetter(actionHolder, mouseAction, screenUpdater, context);
+        return new MouseActionSetter(actionHolder, mouseAction, screenUpdater,
+                paintContextService);
     }
 }

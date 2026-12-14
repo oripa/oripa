@@ -21,6 +21,7 @@ package oripa.gui.presenter.main.logic;
 import java.util.List;
 
 import jakarta.inject.Inject;
+import oripa.application.main.PaintContextService;
 import oripa.domain.cptool.TypeForChange;
 import oripa.domain.paint.AngleStep;
 import oripa.domain.paint.PaintContext;
@@ -46,7 +47,7 @@ public class UIPanelPaintMenuListenerRegistration {
 
     private final KeyProcessing keyProcessing;
 
-    private final PaintContext paintContext;
+    private final PaintContextService paintContextService;
     private final TypeForChangeContext typeForChangeContext;
     private final ByValueContext byValueContext;
 
@@ -55,19 +56,25 @@ public class UIPanelPaintMenuListenerRegistration {
             final UIPanelView view,
             final BindingObjectFactoryFacade bindingFactory,
             final KeyProcessing keyProcessing,
-            final PaintContext paintContext,
+            final PaintContextService paintContextService,
             final TypeForChangeContext typeForChangeContext,
             final ByValueContext byValueContext) {
 
         this.view = view;
         this.bindingFactory = bindingFactory;
         this.keyProcessing = keyProcessing;
-        this.paintContext = paintContext;
+        this.paintContextService = paintContextService;
         this.typeForChangeContext = typeForChangeContext;
         this.byValueContext = byValueContext;
     }
 
+    private PaintContext getPaintContext() {
+        return paintContextService.getPaintContext();
+    }
+
     public void register() {
+        var paintContext = getPaintContext();
+
         // ------------------------------------------------------------
         // edit mode buttons
 
@@ -165,10 +172,11 @@ public class UIPanelPaintMenuListenerRegistration {
         var suggestionState = bindingFactory.createState(StringID.SUGGESTION_ID);
         view.addLineInputSuggestionButtonListener(suggestionState::performActions, keyProcessing);
 
-        view.addLineTypeMountainButtonListener(() -> paintContext.setLineTypeOfNewLines(OriLine.Type.MOUNTAIN));
-        view.addLineTypeValleyButtonListener(() -> paintContext.setLineTypeOfNewLines(OriLine.Type.VALLEY));
-        view.addLineTypeUnassignedButtonListener(() -> paintContext.setLineTypeOfNewLines(OriLine.Type.UNASSIGNED));
-        view.addLineTypeAuxButtonListener(() -> paintContext.setLineTypeOfNewLines(OriLine.Type.AUX));
+        view.addLineTypeMountainButtonListener(() -> getPaintContext().setLineTypeOfNewLines(OriLine.Type.MOUNTAIN));
+        view.addLineTypeValleyButtonListener(() -> getPaintContext().setLineTypeOfNewLines(OriLine.Type.VALLEY));
+        view.addLineTypeUnassignedButtonListener(
+                () -> getPaintContext().setLineTypeOfNewLines(OriLine.Type.UNASSIGNED));
+        view.addLineTypeAuxButtonListener(() -> getPaintContext().setLineTypeOfNewLines(OriLine.Type.AUX));
 
         byValueContext.addPropertyChangeListener(ByValueContext.ANGLE,
                 e -> view.setByValueAngle((double) e.getNewValue()));

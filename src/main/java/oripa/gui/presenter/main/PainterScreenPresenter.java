@@ -25,6 +25,7 @@ import org.slf4j.LoggerFactory;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import oripa.application.main.PaintContextService;
 import oripa.domain.cutmodel.CutModelOutlinesHolder;
 import oripa.domain.paint.PaintContext;
 import oripa.geom.RectangleDomain;
@@ -37,6 +38,8 @@ import oripa.gui.view.ViewScreenUpdater;
 import oripa.gui.view.creasepattern.ObjectGraphicDrawer;
 import oripa.gui.view.creasepattern.PaintComponentGraphics;
 import oripa.gui.view.main.PainterScreenView;
+import oripa.project.Project;
+import oripa.project.ProjectHolder;
 import oripa.vecmath.Vector2d;
 
 /**
@@ -50,7 +53,7 @@ public class PainterScreenPresenter {
     private final PainterScreenView view;
 
     private final ViewScreenUpdater screenUpdater;
-    private final PaintContext paintContext;
+    private final PaintContextService paintContextService;
     private final CreasePatternViewContext viewContext;
 
     private final CutModelOutlinesHolder cutOutlinesHolder;
@@ -66,19 +69,32 @@ public class PainterScreenPresenter {
             final ViewScreenUpdater screenUpdater,
             final CreasePatternViewContext viewContext,
             final MouseActionHolder mouseActionHolder,
-            final PaintContext paintContext,
+            final ProjectHolder projectHolder,
+            final PaintContextService paintContextService,
             final CutModelOutlinesHolder cutOutlineHolder) {
         this.view = view;
 
         this.screenUpdater = screenUpdater;
-        this.paintContext = paintContext;
+        this.paintContextService = paintContextService;
         this.viewContext = viewContext;
         this.mouseActionHolder = mouseActionHolder;
         this.cutOutlinesHolder = cutOutlineHolder;
 
+        projectHolder.addListener((e) -> {
+            if (e.getNewValue() instanceof Project p) {
+                logger.atDebug().log("set paintContext to service.");
+                var paintContext = p.getPaintContext();
+                paintContextService.setPaintContext(paintContext);
+
+                updateCameraCenter();
+                screenUpdater.updateScreen();
+                clearPaperDomainOfModel();
+            }
+        });
+
         setListeners();
 
-        view.initializeCamera(paintContext.getPaperDomain());
+        view.initializeCamera(paintContextService.getPaintContext().getPaperDomain());
     }
 
     private void setListeners() {
@@ -96,6 +112,7 @@ public class PainterScreenPresenter {
         view.setMVLineVisibleUpdateListener(viewContext::setMVLineVisible);
         view.setAuxLineVisibleUpdateListener(viewContext::setAuxLineVisible);
         view.setGridVisibleUpdateListener(gridVisible -> {
+            var paintContext = getPaintContext();
             viewContext.setGridVisible(gridVisible);
             if (gridVisible) {
                 paintContext.updateGrids();
@@ -122,6 +139,8 @@ public class PainterScreenPresenter {
                 .map(action -> action.getEditMode() == EditMode.VERTEX)
                 .orElse(false);
 
+        var paintContext = getPaintContext();
+
         drawer.draw(bufferObjDrawer, viewContext, paintContext, forceShowingVertex);
 
         if (paperDomainOfModel != null) {
@@ -144,6 +163,7 @@ public class PainterScreenPresenter {
         var bufferObjDrawer = p.getBufferObjectDrawer();
         var objDrawer = p.getObjectDrawer();
 
+        var paintContext = getPaintContext();
         action.onDraw(bufferObjDrawer, viewContext, paintContext);
 
         p.drawBufferImage();
@@ -167,32 +187,35 @@ public class PainterScreenPresenter {
         var actionOpt = mouseActionHolder.getMouseAction();
 
         actionOpt.ifPresent(action -> mouseActionHolder.setMouseAction(action.onLeftClick(
-                viewContext, paintContext, isCtrlKeyDown)));
+                viewContext, getPaintContext(), isCtrlKeyDown)));
     }
 
     private void mouseRightClicked(final Vector2d mousePoint, final boolean isCtrlKeyDown) {
         var actionOpt = mouseActionHolder.getMouseAction();
 
-        actionOpt.ifPresent(action -> action.onRightClick(viewContext, paintContext, isCtrlKeyDown));
+        actionOpt.ifPresent(
+                action -> action.onRightClick(viewContext, getPaintContext(), isCtrlKeyDown));
     }
 
     private void mousePressed(final Vector2d mousePoint, final boolean isCtrlKeyDown) {
         var actionOpt = mouseActionHolder.getMouseAction();
 
-        actionOpt.ifPresent(action -> action.onPress(viewContext, paintContext, isCtrlKeyDown));
+        actionOpt
+                .ifPresent(action -> action.onPress(viewContext, getPaintContext(), isCtrlKeyDown));
     }
 
     private void mouseReleased(final Vector2d mousePoint, final boolean isCtrlKeyDown) {
         var actionOpt = mouseActionHolder.getMouseAction();
 
-        actionOpt.ifPresent(action -> action.onRelease(viewContext, paintContext, isCtrlKeyDown));
+        actionOpt.ifPresent(
+                action -> action.onRelease(viewContext, getPaintContext(), isCtrlKeyDown));
     }
 
     private void mouseDragged(final Vector2d mousePoint, final boolean isCtrlKeyDown) {
         viewContext.setLogicalMousePoint(mousePoint);
 
         var actionOpt = mouseActionHolder.getMouseAction();
-        actionOpt.ifPresent(action -> action.onDrag(viewContext, paintContext, isCtrlKeyDown));
+        actionOpt.ifPresent(action -> action.onDrag(viewContext, getPaintContext(), isCtrlKeyDown));
     }
 
     private void updateCameraScale(final Double scale) {
@@ -200,14 +223,14 @@ public class PainterScreenPresenter {
     }
 
     public void updateCameraCenter() {
-        view.updateCameraCenter(paintContext.getPaperDomain());
+        view.updateCameraCenter(getPaintContext().getPaperDomain());
     }
 
     private void mouseMoved(final Vector2d mousePoint, final boolean isCtrlKeyDown) {
         viewContext.setLogicalMousePoint(mousePoint);
 
         var actionOpt = mouseActionHolder.getMouseAction();
-        actionOpt.ifPresent(action -> action.onMove(viewContext, paintContext, isCtrlKeyDown));
+        actionOpt.ifPresent(action -> action.onMove(viewContext, getPaintContext(), isCtrlKeyDown));
     }
 
     public void setPaperDomainOfModel(final RectangleDomain domain) {
@@ -229,4 +252,15 @@ public class PainterScreenPresenter {
         screenUpdater.updateScreen();
     }
 
+    private PaintContext getPaintContext() {
+        return paintContextService.getPaintContext();
+    }
+
+    public void resetActionState() {
+        mouseActionHolder.getMouseAction().ifPresent(action -> {
+            var paintContext = getPaintContext();
+            action.destroy(paintContext);
+            action.recover(paintContext);
+        });
+    }
 }

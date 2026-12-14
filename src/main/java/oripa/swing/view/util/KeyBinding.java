@@ -34,6 +34,10 @@ import javax.swing.KeyStroke;
 public class KeyBinding {
     private final Set<KeyStroke> usedStrokes = new HashSet<>();
 
+    public KeyStroke[] getUsedStrokes() {
+        return usedStrokes.toArray(new KeyStroke[0]);
+    }
+
     /**
      * Gets the key stroke for the given key code and marks as used.
      *

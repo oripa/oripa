@@ -40,6 +40,7 @@ import oripa.gui.presenter.plugin.GraphicMouseActionPlugin;
 import oripa.gui.view.FrameView;
 import oripa.gui.view.main.PainterScreenSetting;
 import oripa.gui.view.main.UIPanelView;
+import oripa.project.ProjectHolder;
 
 /**
  * @author OUCHI Koji
@@ -67,6 +68,9 @@ class UIPanelPresenterTest {
 
     @Mock
     TypeForChangeContext typeForChangeContext;
+
+    @Mock
+    ProjectHolder projectHolder;
 
     @Nested
     class TestAddPlugin {
@@ -135,7 +139,8 @@ class UIPanelPresenterTest {
                 gridDivNumPresentationLogic,
                 valuePanelPresentationLogic,
                 typeForChangeContext,
-                mainScreenSetting);
+                mainScreenSetting,
+                projectHolder);
     }
 
     void setupTypeForChangeContext() {

@@ -29,6 +29,7 @@ import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
 import javax.swing.JFrame;
@@ -50,8 +51,11 @@ import oripa.gui.view.main.MainFrameSetting;
 import oripa.gui.view.main.MainFrameView;
 import oripa.gui.view.main.PainterScreenSetting;
 import oripa.gui.view.main.PainterScreenView;
+import oripa.gui.view.main.SolutionTreeView;
+import oripa.gui.view.main.TreeNodeData;
 import oripa.gui.view.main.UIPanelSetting;
 import oripa.gui.view.main.UIPanelView;
+import oripa.project.Project;
 import oripa.resource.Constants;
 import oripa.resource.ResourceHolder;
 import oripa.resource.ResourceKey;
@@ -59,6 +63,8 @@ import oripa.resource.StringID;
 import oripa.swing.view.util.Dialogs;
 import oripa.swing.view.util.ImageResourceLoader;
 import oripa.swing.view.util.KeyBinding;
+import oripa.swing.view.util.SimpleModalDialog;
+import oripa.swing.view.util.SimpleModalWorker;
 
 @Singleton
 public class MainFrame extends JFrame implements MainFrameView, ComponentListener, WindowListener {
@@ -83,6 +89,7 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
     private final JMenuItem menuItemNew;
     private final JMenuItem menuItemClear;
     private final JMenuItem menuItemOpen;
+    private final JMenuItem menuItemOpenDirectory;
 
     private final JMenuItem menuItemSave;
     private final JMenuItem menuItemSaveAs;
@@ -99,6 +106,8 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
     private final JMenuItem menuItemProperty;
 
     private final JMenuItem menuItemImport;
+
+    private final SolutionTree<Project> solutionTree;
 
     // edit menu items
     /**
@@ -172,6 +181,8 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
                 resourceHolder.getString(ResourceKey.LABEL, StringID.Main.CLEAR_ID));
         menuItemOpen = new JMenuItem(
                 resourceHolder.getString(ResourceKey.LABEL, StringID.Main.OPEN_ID));
+        menuItemOpenDirectory = new JMenuItem(
+                resourceHolder.getString(ResourceKey.LABEL, StringID.Main.OPEN_DIRECTORY_ID));
 
         menuItemSave = new JMenuItem(
                 resourceHolder.getString(ResourceKey.LABEL, StringID.Main.SAVE_ID));
@@ -259,7 +270,7 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
         }
         logger.info("end constructing UI panel.");
 
-        JScrollPane uiScroll = new JScrollPane(uiPanel, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
+        var uiScroll = new JScrollPane(uiPanel, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
                 JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         uiScroll.setPreferredSize(new Dimension(255, 900));// setPreferredSize(new
                                                            // Dimension(uiPanel.getPreferredSize().width
@@ -267,9 +278,17 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
         // uiPanel.getPreferredSize().height));
         uiScroll.setAlignmentX(JPanel.LEFT_ALIGNMENT);
 
+        solutionTree = new SolutionTree<Project>();
+
+        var treeScroll = new JScrollPane(solutionTree, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        treeScroll.setAlignmentX(JPanel.LEFT_ALIGNMENT);
+        treeScroll.setPreferredSize(new Dimension(250, 900));
+
         getContentPane().setLayout(new BorderLayout());
         getContentPane().add(uiScroll, BorderLayout.WEST);
         getContentPane().add(mainScreen, BorderLayout.CENTER);
+        getContentPane().add(treeScroll, BorderLayout.EAST);
         getContentPane().add(hintLabel, BorderLayout.SOUTH);
 
         ImageResourceLoader imgLoader = new ImageResourceLoader();
@@ -305,6 +324,12 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
+        solutionTree.removeConflictingKeyBindings(keyBinding);
+    }
+
+    @Override
+    public SolutionTreeView<Project> getSolutionTreeView() {
+        return solutionTree;
     }
 
     private void setAccelerators() {
@@ -338,6 +363,7 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
         menuFile.add(menuItemNew);
         menuFile.add(menuItemClear);
         menuFile.add(menuItemOpen);
+        menuFile.add(menuItemOpenDirectory);
         menuFile.add(menuItemImport);
         menuFile.add(menuItemSave);
         menuFile.add(menuItemSaveAs);
@@ -440,6 +466,22 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
     @Override
     public void addOpenButtonListener(final Runnable listener) {
         menuItemOpen.addActionListener(e -> listener.run());
+    }
+
+    @Override
+    public void addOpenDirectoryButtonListener(final Consumer<Supplier<Boolean>> listener) {
+        menuItemOpenDirectory.addActionListener(e -> {
+            var resource = resourceHolder.getResource(ResourceKey.INFO);
+            var worker = new SimpleModalWorker(
+                    new SimpleModalDialog(
+                            this,
+                            resource.getString(StringID.Information.NOW_OPENING_TITLE_ID),
+                            resource.getString(StringID.Information.NOW_OPENING_ID)),
+                    listener, ex -> {
+                        logger.atError().log("Failed opening directory. {}", ex);
+                    });
+            worker.executeModal();
+        });
     }
 
     @Override
@@ -570,6 +612,21 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
     }
 
     @Override
+    public void setSolutionTreeItemDoubleClickListener(final Consumer<TreeNodeData<Project>> listener) {
+        solutionTree.setItemDoubleClickListener(listener);
+    }
+
+    @Override
+    public void setSolutionTreeNodeInsertedListener(final BiConsumer<Project, Integer> listener) {
+        solutionTree.setNodeInsertedListener(listener);
+    }
+
+    @Override
+    public void setSolutionTreeNodeRemovedListener(final Consumer<Integer> listener) {
+        solutionTree.setNodeRemovedListener(listener);
+    }
+
+    @Override
     public void setMRUFilesMenuItem(final int index, final String path) {
         MRUFilesMenuItem[index].setText(path);
     }
@@ -612,6 +669,11 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
     }
 
     @Override
+    public boolean showSaveFilesOnCloseDialog() {
+        return dialogService.showSaveFilesOnCloseDialog(this) == JOptionPane.YES_OPTION;
+    }
+
+    @Override
     public void showLoadFailureErrorMessage(final Exception e) {
         Dialogs.showErrorDialog(this, resourceHolder.getString(
                 ResourceKey.ERROR, StringID.Error.LOAD_FAILED_ID), e);
@@ -634,7 +696,7 @@ public class MainFrame extends JFrame implements MainFrameView, ComponentListene
         // Configure position and size of the frame
         int uiPanelWidth = 0;// 150;
 
-        int mainFrameWidth = 1000;
+        int mainFrameWidth = 1200;
         int mainFrameHeight = 800;
 
         int appTotalWidth = mainFrameWidth + uiPanelWidth;

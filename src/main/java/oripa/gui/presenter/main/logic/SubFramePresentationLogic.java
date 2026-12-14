@@ -25,6 +25,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import jakarta.inject.Inject;
+import oripa.application.main.PaintContextService;
 import oripa.domain.creasepattern.CreasePattern;
 import oripa.domain.fold.EstimationResultRules;
 import oripa.domain.fold.FoldedModel;
@@ -56,7 +57,7 @@ public class SubFramePresentationLogic {
     private final ModelComputationFacadeFactory computationFacadeFactory;
     private ComputationResult computationResult;
 
-    private final PaintContext paintContext;
+    private final PaintContextService paintContextService;
 
     private String lastResultFilePath;
 
@@ -68,7 +69,7 @@ public class SubFramePresentationLogic {
             final SubFrameFactory subFrameFactory,
             final SubFramePresenterFactory subFramePresenterFactory,
             final ModelComputationFacadeFactory computationFacadeFactory,
-            final PaintContext paintContext) {
+            final PaintContextService paintContextService) {
 
         this.view = view;
         this.mainScreenPresenter = mainScreenPresenter;
@@ -76,14 +77,20 @@ public class SubFramePresentationLogic {
         this.subFrameFactory = subFrameFactory;
         this.subFramePresenterFactory = subFramePresenterFactory;
         this.computationFacadeFactory = computationFacadeFactory;
-        this.paintContext = paintContext;
+        this.paintContextService = paintContextService;
 
+    }
+
+    private PaintContext getPaintContext() {
+        return paintContextService.getPaintContext();
     }
 
     /**
      * display window with foldability checks
      */
     public void showCheckerWindow() {
+        var paintContext = getPaintContext();
+
         var frame = subFrameFactory.createFoldabilityFrame((FrameView) view.getTopLevelView());
         var presenter = subFramePresenterFactory.createFoldabilityCheckFrameViewPresenter(
                 frame,
@@ -94,6 +101,8 @@ public class SubFramePresentationLogic {
     }
 
     private void showCheckerWindow(final OrigamiModel origamiModel, final EstimationResultRules estimationRules) {
+        var paintContext = getPaintContext();
+
         var frame = subFrameFactory.createFoldabilityFrame((FrameView) view.getTopLevelView());
         var presenter = subFramePresenterFactory.createFoldabilityCheckFrameViewPresenter(
                 frame,
@@ -106,6 +115,8 @@ public class SubFramePresentationLogic {
     }
 
     public void computeModels() {
+        var paintContext = getPaintContext();
+
         var modelComputation = computationFacadeFactory.createModelComputationFacade(
                 view,
                 paintContext.getPointEps());
@@ -129,6 +140,8 @@ public class SubFramePresentationLogic {
     }
 
     public void showFoldedModelWindows() {
+        var paintContext = getPaintContext();
+
         var parent = (FrameView) view.getTopLevelView();
 
         if (!computationResult.allLocallyFlatFoldable()) {

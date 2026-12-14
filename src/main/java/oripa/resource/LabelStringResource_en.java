@@ -12,6 +12,7 @@ public class LabelStringResource_en extends ListResourceBundle {
             { StringID.Main.NEW_ID, "New" },
             { StringID.Main.CLEAR_ID, "Clear" },
             { StringID.Main.OPEN_ID, "Open" },
+            { StringID.Main.OPEN_DIRECTORY_ID, "Open Directory" },
             { StringID.Main.SAVE_ID, "Save" },
             { StringID.Main.SAVE_AS_ID, "Save As ..." },
             { StringID.Main.SAVE_AS_IMAGE_ID, "Save As Image ..." },

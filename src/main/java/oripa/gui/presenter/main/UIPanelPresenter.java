@@ -36,6 +36,8 @@ import oripa.gui.presenter.main.logic.ValuePanelPresentationLogic;
 import oripa.gui.presenter.plugin.GraphicMouseActionPlugin;
 import oripa.gui.view.main.PainterScreenSetting;
 import oripa.gui.view.main.UIPanelView;
+import oripa.project.Project;
+import oripa.project.ProjectHolder;
 
 /**
  * @author OUCHI Koji
@@ -70,7 +72,8 @@ public class UIPanelPresenter {
             final GridDivNumPresentationLogic gridDivNumPresentationLogic,
             final ValuePanelPresentationLogic valuePanelPresentationLogic,
             final TypeForChangeContext typeForChangeContext,
-            final PainterScreenSetting mainScreenSetting) {
+            final PainterScreenSetting mainScreenSetting,
+            final ProjectHolder projectHolder) {
 
         this.view = view;
 
@@ -98,6 +101,18 @@ public class UIPanelPresenter {
                 ComputationType.FULL.toString());
 
         updateValuePanelFractionDigits();
+
+        projectHolder.addListener(e -> {
+            if (e.getNewValue() instanceof Project project) {
+                logger.atTrace().log("Set line type for new one.");
+                var paintContext = project.getPaintContext();
+                var type = view.getSelectedLineType();
+                logger.atTrace().addKeyValue("type", type).log();
+
+                paintContext.setLineTypeOfNewLines(type);
+                paintContext.setAngleStep(AngleStep.fromString(view.getAngleStep()).orElseThrow());
+            }
+        });
     }
 
     public void addPlugins(final List<GraphicMouseActionPlugin> plugins) {
