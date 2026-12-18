@@ -45,7 +45,7 @@ public class ProjectFactory {
         return create(new Property(), filePath);
     }
 
-    public Project create(final Property property, final String filePath) {
+    private Project create(final Property property, final String filePath) {
         var paintContext = paintContextFactory.createContext();
 
         return new Project(property, filePath, paintContext);
