@@ -104,14 +104,11 @@ class FileAccessPresentationLogicTest {
         void succeedsWhenFileIsLoaded() {
 
             String path = "path";
-            Property loadedProperty = mock();
             Doc loadedDoc = mock();
-            when(loadedDoc.getProperty()).thenReturn(loadedProperty);
-            when(loadedDoc.getCreasePattern()).thenReturn(mock());
             when(dataFileAccess.loadFile(eq(path))).thenReturn(Optional.of(loadedDoc));
 
             Project project = mock();
-            when(projectFactory.create(loadedProperty, path)).thenReturn(project);
+            when(projectFactory.create(loadedDoc, path)).thenReturn(project);
 
             Property currentProperty = mock();
             when(project.getProperty()).thenReturn(currentProperty);
@@ -127,7 +124,7 @@ class FileAccessPresentationLogicTest {
 
             verify(view).setEstimationResultColors(any(), any());
             verify(screenSetting).setGridVisible(false);
-            verify(paintContextService).setCreasePatternToPaintContext(any());
+            verify(paintContextService).setPaintContext(any());
             verify(screenPresenter).updateCameraCenter();
             verify(screenPresenter).clearPaperDomainOfModel();
         }

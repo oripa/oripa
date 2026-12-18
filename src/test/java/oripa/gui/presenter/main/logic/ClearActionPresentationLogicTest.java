@@ -30,7 +30,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import oripa.application.main.PaintContextService;
 import oripa.domain.cutmodel.CutModelOutlinesHolder;
-import oripa.domain.projectprop.Property;
 import oripa.gui.presenter.main.PainterScreenPresenter;
 import oripa.gui.view.main.MainFrameView;
 import oripa.gui.view.main.PainterScreenSetting;
@@ -77,7 +76,7 @@ class ClearActionPresentationLogicTest {
         @Test
         void clearAll() {
             Project project = mock();
-            when(projectFactory.create(any(Property.class), any(String.class))).thenReturn(project);
+            when(projectFactory.create(any())).thenReturn(project);
 
             presentationLogic.clearAll();
 
