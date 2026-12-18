@@ -30,7 +30,6 @@ import org.slf4j.LoggerFactory;
 import jakarta.inject.Inject;
 import oripa.application.main.DocFileAccess;
 import oripa.application.main.PaintContextService;
-import oripa.domain.projectprop.Property;
 import oripa.gui.presenter.main.PainterScreenPresenter;
 import oripa.gui.view.main.MainFrameView;
 import oripa.gui.view.main.PainterScreenSetting;
@@ -160,7 +159,7 @@ public class FileAccessPresentationLogic {
             var docOpt = dataFileAccess.loadFile(filePath);
             return docOpt
                     .map(doc -> {
-                        var project = projectFactory.create(doc.getProperty(), filePath);
+                        var project = projectFactory.create(doc, filePath);
                         var context = project.getPaintContext();
                         projectHolder.set(project);
 
@@ -172,9 +171,6 @@ public class FileAccessPresentationLogic {
                         screenSetting.setGridVisible(false);
 
                         paintContextService.setPaintContext(context);
-                        paintContextService
-                                .setCreasePatternToPaintContext(
-                                        doc.getCreasePattern());
 
                         screenPresenter.updateCameraCenter();
                         screenPresenter.clearPaperDomainOfModel();
@@ -220,7 +216,7 @@ public class FileAccessPresentationLogic {
                     directoryPath, Project::projectFileTypeMatch);
 
             var projects = paths.stream()
-                    .map(path -> projectFactory.create(new Property(), path))
+                    .map(projectFactory::create)
                     .sorted(Comparator.comparing(Project::getDataFilePath))
                     .toList();
 

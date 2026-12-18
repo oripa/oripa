@@ -20,7 +20,6 @@ package oripa.gui.presenter.main.logic;
 
 import jakarta.inject.Inject;
 import oripa.application.main.PaintContextService;
-import oripa.domain.projectprop.Property;
 import oripa.gui.presenter.main.PainterScreenPresenter;
 import oripa.gui.view.main.MainFrameView;
 import oripa.gui.view.main.PainterScreenSetting;
@@ -65,7 +64,7 @@ public class ClearActionPresentationLogic {
     }
 
     public void clearAll() {
-        var project = projectFactory.create(new Property(), "");
+        var project = projectFactory.create("");
 
         project.clear();
         projectHolder.set(project);

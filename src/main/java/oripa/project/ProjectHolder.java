@@ -23,7 +23,6 @@ import java.beans.PropertyChangeSupport;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import oripa.domain.projectprop.Property;
 
 /**
  * @author OUCHI Koji
@@ -39,7 +38,7 @@ public class ProjectHolder {
 
     @Inject
     public ProjectHolder(final ProjectFactory projectFactory) {
-        project = projectFactory.create(new Property(), "");
+        project = projectFactory.create("");
     }
 
     public Project get() {

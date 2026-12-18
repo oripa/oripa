@@ -35,15 +35,19 @@ public class ProjectFactory {
         this.paintContextFactory = paintContextFactory;
     }
 
-    public Project create(final Doc doc, final String name) {
-        var project = create(doc.getProperty(), name);
+    public Project create(final Doc doc, final String filePath) {
+        var project = create(doc.getProperty(), filePath);
         project.getPaintContext().setCreasePattern(doc.getCreasePattern());
         return project;
     }
 
-    public Project create(final Property property, final String name) {
+    public Project create(final String filePath) {
+        return create(new Property(), filePath);
+    }
+
+    public Project create(final Property property, final String filePath) {
         var paintContext = paintContextFactory.createContext();
 
-        return new Project(property, name, paintContext);
+        return new Project(property, filePath, paintContext);
     }
 }
