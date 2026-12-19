@@ -72,7 +72,7 @@ public class Project implements PropertyHolder {
     }
 
     public Project(final Property property, final String filePath, final PaintContext paintContext) {
-        setProperty(property);
+        this.property = property;
         dataFilePath = filePath;
         this.paintContext = paintContext;
     }
@@ -84,10 +84,6 @@ public class Project implements PropertyHolder {
 
     public String getDataFilePath() {
         return dataFilePath;
-    }
-
-    public void setDataFilePath(final String path) {
-        dataFilePath = path;
     }
 
     public Optional<String> getDataFileName() {
@@ -119,10 +115,6 @@ public class Project implements PropertyHolder {
 
     public PaintContext getPaintContext() {
         return paintContext;
-    }
-
-    public void setPaintContext(final PaintContext paintContext) {
-        this.paintContext = paintContext;
     }
 
     /**

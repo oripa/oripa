@@ -28,7 +28,6 @@ import oripa.domain.creasepattern.CreasePatternFactory;
 import oripa.domain.cutmodel.CutModelOutlinesHolder;
 import oripa.domain.paint.PaintContext;
 import oripa.domain.paint.PaintContextFactory;
-import oripa.resource.Constants;
 import oripa.value.OriLine;
 
 /**
@@ -41,13 +40,16 @@ import oripa.value.OriLine;
 public class PaintContextService {
     private PaintContext paintContext;
     private final CutModelOutlinesHolder cutModelOutlinesHolder;
+    private final CreasePatternFactory creasePatternFactory;
 
     @Inject
     public PaintContextService(
             final PaintContextFactory paintContextFactory,
-            final CutModelOutlinesHolder cutModelOutlinesHolder) {
+            final CutModelOutlinesHolder cutModelOutlinesHolder,
+            final CreasePatternFactory creasePatternFactory) {
         paintContext = paintContextFactory.createContext();
         this.cutModelOutlinesHolder = cutModelOutlinesHolder;
+        this.creasePatternFactory = creasePatternFactory;
     }
 
     /**
@@ -90,11 +92,6 @@ public class PaintContextService {
         initializeContext();
     }
 
-    public void clearAll() {
-        setCreasePatternToPaintContext(
-                new CreasePatternFactory().createSquareCreasePattern(Constants.DEFAULT_PAPER_SIZE));
-    }
-
     public boolean linesSelected() {
         return paintContext.countSelectedLines() > 0;
     }
@@ -109,6 +106,10 @@ public class PaintContextService {
 
     public CreasePattern getCreasePattern() {
         return paintContext.getCreasePattern();
+    }
+
+    public CreasePattern cloneCreasePattern() {
+        return creasePatternFactory.createCreasePattern(getCreasePattern(), paintContext.getPointEps());
     }
 
 }

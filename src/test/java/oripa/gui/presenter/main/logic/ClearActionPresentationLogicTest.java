@@ -81,7 +81,6 @@ class ClearActionPresentationLogicTest {
             presentationLogic.clearAll();
 
             verify(projectHolder).set(project);
-            verify(project).clear();
 
             verify(screenSetting).setGridVisible(true);
 
@@ -95,12 +94,14 @@ class ClearActionPresentationLogicTest {
         void clearCreasePattern() {
 
             Project project = mock();
-            when(projectHolder.get()).thenReturn(project);
+            when(projectFactory.create(any())).thenReturn(project);
 
             presentationLogic.clearLines();
 
             verify(paintContextService).clearLines();
-            verify(project).clear();
+            verify(projectHolder).set(project);
+            verify(paintContextService).setPaintContext(any());
+            verify(paintContextService).setCreasePatternToPaintContext(any());
 
             verify(screenSetting).setGridVisible(true);
 
