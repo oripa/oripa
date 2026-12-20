@@ -66,7 +66,6 @@ public class ClearActionPresentationLogic {
     public void clearAll() {
         var project = projectFactory.create("");
 
-        project.clear();
         projectHolder.set(project);
         clearViews();
     }
@@ -81,10 +80,16 @@ public class ClearActionPresentationLogic {
     }
 
     public void clearLines() {
-        paintContextService.clearLines();
+        var creasePattern = paintContextService.deepCopyCreasePattern();
 
         // prevents unintentional overwrite to original file.
-        projectHolder.get().clear();
+        var project = projectFactory.create("");
+
+        paintContextService.setPaintContext(project.getPaintContext());
+        paintContextService.setCreasePatternToPaintContext(creasePattern);
+        paintContextService.clearLines();
+
+        projectHolder.set(project);
 
         clearViews();
     }

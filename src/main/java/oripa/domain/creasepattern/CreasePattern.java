@@ -60,4 +60,6 @@ public interface CreasePattern
     void refresh(double pointEps);
 
     boolean cleanDuplicatedLines(final double pointEps);
+
+    CreasePattern deepCopy();
 }

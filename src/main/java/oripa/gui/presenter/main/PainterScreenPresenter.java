@@ -81,9 +81,9 @@ public class PainterScreenPresenter {
         this.cutOutlinesHolder = cutOutlineHolder;
 
         projectHolder.addListener((e) -> {
-            if (e.getNewValue() instanceof Project p) {
+            if (e.getNewValue() instanceof Project project) {
                 logger.atDebug().log("set paintContext to service.");
-                var paintContext = p.getPaintContext();
+                var paintContext = project.getPaintContext();
                 paintContextService.setPaintContext(paintContext);
 
                 updateCameraCenter();

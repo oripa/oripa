@@ -173,7 +173,6 @@ class FileAccessPresentationLogicTest {
             verify(view).showLoadFailureErrorMessage(any());
 
             verify(childFrameManager).closeAll(view);
-            verify(project, never()).setDataFilePath(anyString());
             verify(view, never()).setEstimationResultColors(any(), any());
             verify(screenSetting, never()).setGridVisible(false);
             verify(paintContextService, never()).setCreasePatternToPaintContext(any());

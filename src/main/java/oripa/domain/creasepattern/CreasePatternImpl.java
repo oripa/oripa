@@ -301,6 +301,15 @@ class CreasePatternImpl implements CreasePattern {
     }
 
     @Override
+    public CreasePattern deepCopy() {
+        var newCreasePattern = new CreasePatternImpl(getPaperDomain());
+
+        newCreasePattern.addAll(lines.stream().map(line -> new OriLine(line)).toList());
+
+        return newCreasePattern;
+    }
+
+    @Override
     public String toString() {
         return lines.toString();
     }

@@ -24,11 +24,9 @@ import java.util.List;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import oripa.domain.creasepattern.CreasePattern;
-import oripa.domain.creasepattern.CreasePatternFactory;
 import oripa.domain.cutmodel.CutModelOutlinesHolder;
 import oripa.domain.paint.PaintContext;
 import oripa.domain.paint.PaintContextFactory;
-import oripa.resource.Constants;
 import oripa.value.OriLine;
 
 /**
@@ -90,11 +88,6 @@ public class PaintContextService {
         initializeContext();
     }
 
-    public void clearAll() {
-        setCreasePatternToPaintContext(
-                new CreasePatternFactory().createSquareCreasePattern(Constants.DEFAULT_PAPER_SIZE));
-    }
-
     public boolean linesSelected() {
         return paintContext.countSelectedLines() > 0;
     }
@@ -109,6 +102,10 @@ public class PaintContextService {
 
     public CreasePattern getCreasePattern() {
         return paintContext.getCreasePattern();
+    }
+
+    public CreasePattern deepCopyCreasePattern() {
+        return getCreasePattern().deepCopy();
     }
 
 }
