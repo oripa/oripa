@@ -80,7 +80,7 @@ public class ClearActionPresentationLogic {
     }
 
     public void clearLines() {
-        var creasePattern = paintContextService.cloneCreasePattern();
+        var creasePattern = paintContextService.deepCopyCreasePattern();
 
         // prevents unintentional overwrite to original file.
         var project = projectFactory.create("");

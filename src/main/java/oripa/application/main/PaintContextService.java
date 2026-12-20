@@ -24,7 +24,6 @@ import java.util.List;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import oripa.domain.creasepattern.CreasePattern;
-import oripa.domain.creasepattern.CreasePatternFactory;
 import oripa.domain.cutmodel.CutModelOutlinesHolder;
 import oripa.domain.paint.PaintContext;
 import oripa.domain.paint.PaintContextFactory;
@@ -40,16 +39,13 @@ import oripa.value.OriLine;
 public class PaintContextService {
     private PaintContext paintContext;
     private final CutModelOutlinesHolder cutModelOutlinesHolder;
-    private final CreasePatternFactory creasePatternFactory;
 
     @Inject
     public PaintContextService(
             final PaintContextFactory paintContextFactory,
-            final CutModelOutlinesHolder cutModelOutlinesHolder,
-            final CreasePatternFactory creasePatternFactory) {
+            final CutModelOutlinesHolder cutModelOutlinesHolder) {
         paintContext = paintContextFactory.createContext();
         this.cutModelOutlinesHolder = cutModelOutlinesHolder;
-        this.creasePatternFactory = creasePatternFactory;
     }
 
     /**
@@ -108,8 +104,8 @@ public class PaintContextService {
         return paintContext.getCreasePattern();
     }
 
-    public CreasePattern cloneCreasePattern() {
-        return creasePatternFactory.createCreasePattern(getCreasePattern(), paintContext.getPointEps());
+    public CreasePattern deepCopyCreasePattern() {
+        return getCreasePattern().deepCopy();
     }
 
 }
