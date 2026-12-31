@@ -73,7 +73,6 @@ public class UIPanelPaintMenuListenerRegistration {
     }
 
     public void register() {
-        var paintContext = getPaintContext();
 
         // ------------------------------------------------------------
         // edit mode buttons
@@ -167,7 +166,7 @@ public class UIPanelPaintMenuListenerRegistration {
         var angleSnapState = bindingFactory.createState(StringID.ANGLE_SNAP_ID);
         view.addLineInputAngleSnapButtonListener(angleSnapState::performActions, keyProcessing);
 
-        view.addAngleStepComboListener(step -> paintContext.setAngleStep(AngleStep.fromString(step).get()));
+        view.addAngleStepComboListener(step -> getPaintContext().setAngleStep(AngleStep.fromString(step).get()));
 
         var suggestionState = bindingFactory.createState(StringID.SUGGESTION_ID);
         view.addLineInputSuggestionButtonListener(suggestionState::performActions, keyProcessing);
